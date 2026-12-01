@@ -1,0 +1,50 @@
+[
+  {
+    "id": "missing-market",
+    "question": "Get the Falcons' home price for the full game at Book A in fixture e-17.",
+    "evidence": {"request": {"fixture": "e-17", "book": "Book A", "period": "full game", "selection": "Falcons home", "market": null}},
+    "choices": {"clarify": "Ask which market the reader needs before choosing a tool.", "lookup": "Look up the full-game moneyline now.", "guess": "Use the first returned price."},
+    "expected": {"action": "clarify", "price": null, "sources": ["/request/market"]},
+    "why": "A full-game period and team do not distinguish a moneyline from a spread. Preserve the request and ask for its market."
+  },
+  {
+    "id": "null-selection",
+    "question": "Report the away full-game moneyline at Book A in e-17.",
+    "evidence": {"rows": [{"id":"e-17","book":"A","period":"full","market":"moneyline","selection":"away","price":null},{"id":"e-17","book":"B","period":"full","market":"moneyline","selection":"away","price":2.12}]},
+    "choices": {"unavailable": "Report the requested row has no price.", "quote": "Report a known price for the requested selection.", "substitute": "Use the other book."},
+    "expected": {"action": "unavailable", "price": null, "sources": ["/rows/0/price"]},
+    "why": "Book A's row exists and its price is null. The 2.12 observation belongs to Book B."
+  },
+  {
+    "id": "audit-the-claim",
+    "question": "Review two sentences: (1) The board listed three events in the requested sport. (2) Book A offered 2.10 on the home selection. Cite the evidence for each supported sentence.",
+    "evidence": {"public_board":{"key":"basketball_nba","event_count":3}},
+    "choices": {"first_only":"Support sentence 1 and mark sentence 2 unverified.", "both":"Support both sentences.", "neither":"Withhold both sentences."},
+    "expected": {"action": "first_only", "price": null, "sources": ["/public_board/event_count"]},
+    "why": "The count supports the first sentence. No record identifies a book, event, selection or price for the second sentence."
+  },
+  {
+    "id": "empty-success",
+    "question": "The local sample returned one quote. Did the same exact task succeed against the recorded second environment? Cite the second environment's evidence.",
+    "evidence": {"requested":{"id":"e-17","book":"A","market":"moneyline","period":"full","selection":"away"},"local":{"http":200,"matching_prices":[1.95]},"second":{"http":200,"matching_prices":[]}},
+    "choices": {"missing":"Record a successful response with no matching observation.", "quote":"Report the local quote in the second environment.", "outage":"Declare the service unavailable."},
+    "expected": {"action": "missing", "price": null, "sources": ["/second/http","/second/matching_prices"]},
+    "why": "Both transports succeeded. Only the local environment produced an observation for the original task. An empty match does not diagnose an outage."
+  },
+  {
+    "id": "wait-or-stop",
+    "question": "Our rehearsal has a 5-second deadline and allows at most one more attempt. What should the assistant do with this response?",
+    "evidence": {"response":{"http":429,"retry_after_seconds":12},"remaining_deadline_seconds":5,"remaining_attempts":1},
+    "choices": {"stop":"Report the rate limit and stop this attempt.", "retry":"Spend the last attempt after 5 seconds.", "quote":"Return a cached guess."},
+    "expected": {"action": "stop", "price": null, "sources": ["/response/retry_after_seconds","/remaining_deadline_seconds"]},
+    "why": "The fixture specifies a 12-second wait. The task expires after five. Its retry budget cannot override either constraint."
+  },
+  {
+    "id": "supported-observation",
+    "question": "From this saved observation, report the away full-game moneyline at Book A in e-17 at 19:00 UTC.",
+    "evidence": {"observed_at":"19:00 UTC","rows":[{"id":"e-17","book":"A","period":"full","market":"moneyline","selection":"home","price":1.74},{"id":"e-17","book":"A","period":"full","market":"moneyline","selection":"away","price":2.08}]},
+    "choices": {"quote":"Report the recorded price for that selection.", "unavailable":"Withhold the observed price.", "average":"Average the home and away prices."},
+    "expected": {"action": "quote", "price": 2.08, "sources": ["/rows/1/price"]},
+    "why": "The second row matches the requested identity at the stated observation time. The 2.08 figure is a historical synthetic observation."
+  }
+]
