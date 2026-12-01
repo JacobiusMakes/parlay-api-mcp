@@ -23,7 +23,7 @@ URL for the dashboard, and a Stripe upgrade URL the user can click.
 Then it calls `parlayapi_get_odds()`, `parlayapi_get_props()`, etc.
 directly.
 
-For a first request, [check one sport on the public board](docs/first-board-check.md). The guide includes a runnable Python example and a prompt for your MCP client. Both use one public tool without an API key.
+For a first request, [check one sport on the public board](docs/first-board-check.md). The guide includes a runnable Python example and a prompt for your MCP client. Both use one public tool without an API key. To test how an assistant handles missing evidence before connecting a feed, [grade six sports data answers offline](docs/grade-odds-answers.md).
 
 ## Install in Claude Desktop
 
