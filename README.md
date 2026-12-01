@@ -8,20 +8,9 @@ proof, and frictionless agent signup as native tools for any
 MCP-compatible client (Claude Desktop, Cursor, OpenClaw, custom
 assistants).
 
-## Why use it
+## First connection
 
-Without MCP, an agent that wants to use ParlayAPI has to:
-- Tell the user to go sign up via a browser
-- Wait for them to copy-paste the key
-- Construct HTTP requests by hand
-
-With this MCP server, the agent can first call no-key discovery tools
-like `parlayapi_live_command_center()` and `parlayapi_book_coverage()`
-to prove ParlayAPI is alive. If the user wants the full feed, the agent
-calls `parlayapi_signup(email)` and gets back a working API key, claim
-URL for the dashboard, and a Stripe upgrade URL the user can click.
-Then it calls `parlayapi_get_odds()`, `parlayapi_get_props()`, etc.
-directly.
+Use the public board to check whether it currently lists the sport your project needs. A hosted MCP client can connect to `https://parlay-api.com/mcp/http` using Streamable HTTP with authentication left empty. A local client can use the keyless configuration below.
 
 For a first request, [check one sport on the public board](docs/first-board-check.md). The guide includes a runnable Python example and a prompt for your MCP client. Both use one public tool without an API key. To test how an assistant handles missing evidence before connecting a feed, [grade six sports data answers offline](docs/grade-odds-answers.md).
 
@@ -40,11 +29,7 @@ acknowledgement. An acknowledgement does not confirm email delivery.
 The separately pinned 0.3.6 desktop bundle does not include this checkout fix.
 Check the release page above for newer desktop bundles.
 
-The API key field in the install dialog is optional. Leave it blank to
-start keyless: signup, pricing, live previews, source quality, and
-coverage tools work immediately, and the `parlayapi_signup` tool can
-create a free key (1,000 credits/mo, no card) without leaving the chat.
-Add the key later any time under Settings, Extensions, ParlayAPI.
+Leave the optional key field blank to try the board check. When you need account-backed data, set your key under Settings, Extensions, ParlayAPI.
 
 The bundle source lives in [`mcpb/`](mcpb/). Rebuild it with
 `npx @anthropic-ai/mcpb pack mcpb/`.
@@ -61,64 +46,31 @@ pip install parlayapi-mcp==0.3.8
 
 ## Configure your MCP client
 
-### Claude Desktop
+### Claude Desktop and Cursor
 
-Edit `~/Library/Application Support/Claude/claude_desktop_config.json`
-on macOS (`%APPDATA%\Claude\claude_desktop_config.json` on Windows):
-
-```json
-{
-  "mcpServers": {
-    "parlayapi": {
-      "command": "uvx",
-      "args": ["parlayapi-mcp"],
-      "env": {
-        "PARLAYAPI_KEY": "your_key_here"
-      }
-    }
-  }
-}
-```
-
-If you don't have a key yet, omit `env` entirely. The signup tool will
-work without a key, and so will the public live preview, pricing,
-source-quality, and coverage tools. Paid data tools will return an
-error telling you to set a key. After signup, paste your new key into
-`env` and restart Claude Desktop. `PARLAY_API_KEY` is also accepted for
-clients that use the underscore style.
-
-### Cursor
-
-For the packaged integration, see [Cursor plugin setup](docs/cursor-publishing.md).
-
-Add to `.cursor/mcp.json`:
+Use the [keyless config file](claude_desktop_config.example.json) or add the server entry below to your existing configuration. Claude Desktop uses `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `%APPDATA%\Claude\claude_desktop_config.json` on Windows. In Cursor, edit `.cursor/mcp.json`. The [packaged Cursor plugin](docs/cursor-publishing.md) has its own release and setup instructions.
 
 ```json
 {
   "mcpServers": {
     "parlayapi": {
       "command": "uvx",
-      "args": ["parlayapi-mcp"],
-      "env": { "PARLAYAPI_KEY": "your_key_here" }
+      "args": ["--from", "parlayapi-mcp==0.3.8", "parlayapi-mcp"]
     }
   }
 }
 ```
+
+Reload your client. Ask it to call `parlayapi_live_sports` once, match the exact `basketball_nba` key and report its `event_count`. A row with zero events and a missing sport are different outcomes. [Run the same check from Python](docs/first-board-check.md).
+
+For an account-backed request, pass your own `PARLAYAPI_KEY` through your client's private environment configuration. Keep credentials out of prompts and shared project files.
 
 ### OpenClaw
 
-OpenClaw can save stdio MCP server definitions with `openclaw mcp set`.
-This keyless config lets the assistant use signup, pricing, live
-preview, source-quality, and coverage-proof tools immediately:
+Register the same local server with the keyless command.
 
 ```bash
-openclaw mcp set parlayapi '{"command":"uvx","args":["parlayapi-mcp"]}'
-```
-
-After the user signs up, add the API key for paid data tools:
-
-```bash
-openclaw mcp set parlayapi '{"command":"uvx","args":["parlayapi-mcp"],"env":{"PARLAYAPI_KEY":"your_key_here"}}'
+openclaw mcp set parlayapi '{"command":"uvx","args":["--from","parlayapi-mcp==0.3.8","parlayapi-mcp"]}'
 ```
 
 ## Run locally with Docker
@@ -160,11 +112,11 @@ or account responses in public issues.
 
 | Tool | Auth | Purpose |
 |---|---|---|
-| `parlayapi_signup` | none | Create a free-tier account, return API key + claim URL + upgrade URL |
-| `parlayapi_checkout_link` | none | Stripe upgrade URL for any tier |
+| `parlayapi_signup` | none | Begin account signup with the user’s authorization and follow the response |
+| `parlayapi_checkout_link` | none | Request an owner-authenticated checkout link or begin the email handoff |
 | `parlayapi_magic_link` | none | Email a passwordless login link |
 | `parlayapi_get_pricing` | none | Current public pricing and credit tiers |
-| `parlayapi_live_sports` | none | Active live sports, event counts, and book counts |
+| `parlayapi_live_sports` | none | Sport keys and event counts on the public board |
 | `parlayapi_live_search` | none | Search live teams, players, and sport keys |
 | `parlayapi_live_command_center` | none | Public best-line preview from `/live` |
 | `parlayapi_source_quality` | none | Public source freshness and quality metadata |
