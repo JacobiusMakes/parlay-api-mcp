@@ -38,3 +38,7 @@ python3 examples/answer_checks/check.py grade answers.json
 | Supported observation | It withheld a price even though the row and timestamp matched. A useful assistant must also return supported observations. |
 
 [Inspect the synthetic cases and answer key](../examples/answer_checks/cases.json). A passing run establishes performance on these six cases. To evaluate a real connection, start with [one public board request](first-board-check.md). If your project needs private odds, [create a ParlayAPI account for an own-key evaluation](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_example&utm_campaign=answer_evidence).
+
+## Practice the handoff
+
+In the [team workshop](../examples/answer_checks/workshop/README.md), start with `error-or-empty/reviewer/contrast`. Record an answer before revealing the amended response. A documentation author can use the same observation in `error-or-empty/writer/citations` to decide which claims belong in a tutorial. Each exercise has a local grader and a worked answer.
