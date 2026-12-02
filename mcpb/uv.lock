@@ -447,27 +447,27 @@ wheels = [
 
 [[package]]
 name = "parlayapi-mcp"
-version = "0.3.6"
+version = "0.3.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "mcp", extra = ["cli"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/11/7c/49f2e2a53f6b032a4f268f4e029381b61adc4fcf0cc238268a5892c23869/parlayapi_mcp-0.3.6.tar.gz", hash = "sha256:4c632a63c1cda20a17420927a51bdb42d6a6e5b583f18cd9aade7f5fbca42125", size = 102834, upload-time = "2026-09-07T02:57:21.206Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/f6/f5c8e2fe0bc8ebb80c9878593e73b1b7f3d7d0b3432ba68c9bddcd3d3885/parlayapi_mcp-0.3.8.tar.gz", hash = "sha256:7144ff1e7b218e3868abe09e137a7db5dc25a406b8468788e351e722600f1a22", size = 109551, upload-time = "2026-10-02T03:38:23.892Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/68/20/3d510511a705dfa1b3f1a6a6947cacafb6d258137bbb4f9e998d85aaaa18/parlayapi_mcp-0.3.6-py3-none-any.whl", hash = "sha256:ea82a01f16c49fac3a70ffb6bfc7818d61d02188eabb0e1f90ad4e99b88fbba7", size = 15750, upload-time = "2026-09-07T02:57:20.21Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/22/2756688d4f3d5fdf53d6e107fededba811b1861ccd0c37d86dd1b71a1e8f/parlayapi_mcp-0.3.8-py3-none-any.whl", hash = "sha256:2f711a589836fd16f7c1c05dee274079a0e4126533fbef9fdc7bf408b85d4f01", size = 16005, upload-time = "2026-10-02T03:38:22.881Z" },
 ]
 
 [[package]]
 name = "parlayapi-mcp-bundle"
-version = "0.3.6"
+version = "0.3.8"
 source = { virtual = "." }
 dependencies = [
     { name = "parlayapi-mcp" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "parlayapi-mcp", specifier = "==0.3.6" }]
+requires-dist = [{ name = "parlayapi-mcp", specifier = "==0.3.8" }]
 
 [[package]]
 name = "pycparser"

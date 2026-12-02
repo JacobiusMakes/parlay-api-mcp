@@ -23,11 +23,10 @@ the bundle version and validation performed. Open the downloaded file
 Desktop unpacks the bundle and runs the server with its managed uv
 runtime, so no terminal or Python setup is needed.
 
-The 0.3.8 Python package source forwards an available account key for checkout
-ownership validation and distinguishes a checkout URL from an email-flow
-acknowledgement. An acknowledgement does not confirm email delivery.
-The separately pinned 0.3.6 desktop bundle does not include this checkout fix.
-Check the release page above for newer desktop bundles.
+Choose the 0.3.8 bundle to use the same server version as the pinned Python
+install below. This version forwards an available account key on a requested
+checkout. A keyless response can acknowledge an email request. Check your
+inbox for delivery.
 
 Leave the optional key field blank to try the board check. When you need account-backed data, set your key under Settings, Extensions, ParlayAPI.
 
