@@ -45,6 +45,10 @@ pip install parlayapi-mcp==0.3.8
 
 ## Configure your MCP client
 
+### VS Code and GitHub Copilot CLI
+
+[Connect the public sports board in Copilot](docs/copilot-board.md). The setup enables one tool over HTTPS. It works without a ParlayAPI key or a local Python process.
+
 ### Claude Desktop and Cursor
 
 Use the [keyless config file](claude_desktop_config.example.json) or add the server entry below to your existing configuration. Claude Desktop uses `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `%APPDATA%\Claude\claude_desktop_config.json` on Windows. In Cursor, edit `.cursor/mcp.json`. The [packaged Cursor plugin](docs/cursor-publishing.md) has its own release and setup instructions.
