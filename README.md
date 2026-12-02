@@ -45,6 +45,23 @@ pip install parlayapi-mcp==0.3.8
 
 ## Configure your MCP client
 
+### Gemini CLI
+
+Want to know how many NBA events the public board lists before you build an integration?
+From a terminal with Gemini CLI installed, run:
+
+```sh
+gemini extensions install https://github.com/JacobiusMakes/parlayapi-gemini-extension
+```
+
+Start a new Gemini CLI session and enter `/parlay:board`. The command asks for one
+keyless board lookup over HTTPS. A matching NBA row can report zero events. An
+absent row leaves the count unknown. You can inspect individual events and
+available prices in the [public odds preview](https://parlay-api.com/try?utm_source=github&utm_medium=repository&utm_campaign=mcp_setup&utm_content=gemini_board).
+
+The [Gemini CLI extension](https://github.com/JacobiusMakes/parlayapi-gemini-extension) enables only `parlayapi_live_sports`. To remove it, run
+`gemini extensions uninstall parlay-board`.
+
 ### VS Code and GitHub Copilot CLI
 
 [Connect the public sports board in Copilot](docs/copilot-board.md). The setup enables one tool over HTTPS. It works without a ParlayAPI key or a local Python process.
