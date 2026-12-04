@@ -14,6 +14,8 @@ Use the public board to check whether it currently lists the sport your project 
 
 For a first request, [check one sport on the public board](docs/first-board-check.md). The guide includes a runnable Python example and a prompt for your MCP client. Both use one public tool without an API key. To test how an assistant handles missing evidence before connecting a feed, [grade six sports data answers offline](docs/grade-odds-answers.md). For a team review, [run the sports data evidence workshop](examples/answer_checks/workshop/README.md) with a workflow, documentation or approval task.
 
+If a sportsbook shows a recent poll, [check what that clock measures](docs/source-quality-inspector.md). Use MCP Inspector to capture a public source report and open it in the browser reader to compare poll and archive-write ages.
+
 ## Install in Claude Desktop
 
 Open the [latest desktop release](https://github.com/JacobiusMakes/parlay-api-mcp/releases/latest)
