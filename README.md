@@ -68,7 +68,9 @@ The [Gemini CLI extension](https://github.com/JacobiusMakes/parlayapi-gemini-ext
 
 ### Claude Desktop and Cursor
 
-Use the [keyless config file](claude_desktop_config.example.json) or add the server entry below to your existing configuration. Claude Desktop uses `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `%APPDATA%\Claude\claude_desktop_config.json` on Windows. In Cursor, edit `.cursor/mcp.json`. The [packaged Cursor plugin](docs/cursor-publishing.md) has its own release and setup instructions.
+In Cursor, [open the hosted ParlayAPI connection](https://cursor.com/install-mcp?name=parlayapi&config=eyJ1cmwiOiJodHRwczovL3BhcmxheS1hcGkuY29tL21jcC9odHRwIn0%3D). Review the server URL in Cursor and leave authentication empty for the public board. Ask it to call `parlayapi_live_sports` once and report the event count for `basketball_nba`. The [Cursor setup guide](docs/cursor-publishing.md#connect-to-the-hosted-board) includes the manual HTTPS configuration.
+
+For local stdio, use the [keyless config file](claude_desktop_config.example.json) or add the server entry below to your existing configuration. Claude Desktop uses `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `%APPDATA%\Claude\claude_desktop_config.json` on Windows. In Cursor, edit `.cursor/mcp.json`. The [packaged Cursor plugin](docs/cursor-publishing.md) has its own release and setup instructions.
 
 ```json
 {
