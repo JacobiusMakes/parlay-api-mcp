@@ -1,12 +1,36 @@
 # ParlayAPI for Cursor
 
+## Connect to the hosted board
+
+[Add the hosted server to Cursor](https://cursor.com/install-mcp?name=parlayapi&config=eyJ1cmwiOiJodHRwczovL3BhcmxheS1hcGkuY29tL21jcC9odHRwIn0%3D). The link supplies the name `parlayapi` and the URL `https://parlay-api.com/mcp/http`. Review the connection in Cursor. For the public board, leave the credential field empty.
+
+If you prefer to configure it yourself, add this entry inside the `mcpServers` object in your Cursor MCP settings.
+
+```json
+{
+  "parlayapi": {
+    "url": "https://parlay-api.com/mcp/http"
+  }
+}
+```
+
+Try this prompt in Cursor.
+
+> Call `parlayapi_live_sports` once. Find the exact `basketball_nba` row and report its event count. If the board omits that sport or its count, tell me which is missing.
+
+A reported count of zero is a valid observation. To inspect individual games and prices, [open the public odds preview](https://parlay-api.com/try).
+
+When your project needs account-backed odds, [create a ParlayAPI account](https://parlay-api.com/signup?utm_source=github&utm_medium=editor_setup&utm_campaign=mcp_setup&utm_content=cursor_hosted_board). Keep your key in private client settings.
+
+## Install the local plugin
+
 This repository includes a Cursor plugin manifest in `.cursor-plugin/plugin.json`.
 It loads `cursor-mcp.json` and the `parlayapi-mcp` 0.3.6 package.
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on the machine
 that runs the MCP server. The existing `.plugin/` metadata serves a separate
 community format; use this repository's Cursor manifest for the official portal.
 
-## Configuration
+### Configuration
 
 The plugin declares an optional `PARLAYAPI_KEY` variable, defaulting to empty.
 Public discovery is available with that default. For authenticated access,
