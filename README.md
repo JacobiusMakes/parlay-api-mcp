@@ -45,6 +45,10 @@ pip install parlayapi-mcp==0.3.8
 
 ## Configure your MCP client
 
+### Codex CLI
+
+[Check the NBA board in one Codex session](docs/first-board-check.md#check-the-nba-board-in-codex-cli). Connect over HTTPS with just the public sports-board tool enabled for ParlayAPI. The guide includes the command, a first request and a dated result.
+
 ### Gemini CLI
 
 Want to know how many NBA events the public board lists before you build an integration?
