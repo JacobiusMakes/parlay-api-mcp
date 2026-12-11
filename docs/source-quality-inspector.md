@@ -26,6 +26,28 @@ Open the report reader and select that file. It processes the file in your brows
 
 In a December 4, 2026 run at 19:29:41 UTC, Inspector returned eight of 46 source rows. All eight displayed rows used a poll pulse and had a null archive write age. The archive lookup reported `degraded`. That snapshot documented eight poll observations. It supplied no archive write age for those eight rows and no timestamp for an individual Celtics price.
 
+## Check an archive-write age limit
+
+Harbor’s last poll was two seconds old in each of two fictional reports. Its last priced archive write was 18 seconds old in the first report and 88 seconds old in the second. If your research job accepts writes up to 60 seconds old, only the first observation qualifies.
+
+Save [archive_write_check.py](https://raw.githubusercontent.com/JacobiusMakes/parlay-api-mcp/main/examples/archive_write_check.py) in your working directory and run it with Python 3.10 or later. It uses the standard library and reads local files. Try the fictional case first.
+
+```sh
+python3 archive_write_check.py --demo
+```
+
+The result is `crossed_above`. Try `--demo --limit-seconds 88` and the result becomes `stayed_within`. An age equal to your limit qualifies.
+
+For your own check, save two Inspector captures from the same endpoint with the same reporting and archive windows. Give the files distinct names and pass the earlier report first. Replace `harbor` with an exact `source` value from your files.
+
+```sh
+python3 archive_write_check.py earlier.json later.json --source harbor --limit-seconds 60
+```
+
+Read `decision` in the JSON output. A source absent from either returned slice, an unconfirmed archive lookup, or a missing or negative write age yields `unknown`. The evidence fields explain which observation was missing. A malformed report or reversed capture order stops the check. The output contains the threshold, ages, elapsed time and decision, so you can share the small result inside your team while keeping the original reports private.
+
+For an internal alert, route `crossed_above` to review only after the recipient opts in. Treat `unknown` as a request to check the evidence. Two samples identify the observed transition. Determining when a particular game’s price changed requires matched selection-level observations.
+
 ## Check a particular selection
 
 [Open the public odds preview](https://parlay-api.com/try?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_source_quality). Record the game, scheduled start, bookmaker, market, outcome, price and any timestamp the response supplies. Keep the time your client received the response separately. Use two matched observations if your question is whether a price changed.
