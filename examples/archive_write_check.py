@@ -78,6 +78,7 @@ def compare(before, after, source, limit):
         }[old > limit, new > limit]
     return {
         "decision": change, "limit_seconds": limit,
+        "earlier_generated_at_ms": times[0], "later_generated_at_ms": times[1],
         "elapsed_seconds": (times[1] - times[0]) / 1000,
         "earlier_write_age_seconds": old, "later_write_age_seconds": new,
         "earlier_evidence": old_reason, "later_evidence": new_reason,
@@ -115,6 +116,7 @@ def main():
                              args.source, args.limit_seconds)
     except (ValueError, OSError, RecursionError, OverflowError) as error:
         parser.exit(2, f"Cannot compare reports: {error}\n")
+    result["input_kind"] = "fictional_example" if args.demo else "saved_reports"
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
