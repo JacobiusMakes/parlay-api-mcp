@@ -2,6 +2,8 @@
 
 Does the board currently list the sport your project needs? The public MCP tool returns sport keys and event counts. This check uses the installed server, makes one public data request and works without an account, API key or language model.
 
+To check another league, [find its sport key](https://jacobiusmakes.github.io/parlayapi-notebooks/league-key-finder/), select **Load public board** and search by name. Copy the key and replace `basketball_nba` in the example below. The two requests can return different counts if the board changes.
+
 ## Run the example
 
 From a checkout of this repository, install the server in a Python virtual environment and run the example.
