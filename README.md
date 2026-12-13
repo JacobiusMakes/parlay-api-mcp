@@ -16,6 +16,8 @@ Use the public board to check whether it currently lists the sport your project 
 
 For a first request, [check one sport on the public board](docs/first-board-check.md). The guide includes a runnable Python example and a prompt for your MCP client. Both use one public tool without an API key. To test how an assistant handles missing evidence before connecting a feed, [grade six sports data answers offline](docs/grade-odds-answers.md). For a team review, [run the sports data evidence workshop](examples/answer_checks/workshop/README.md) with a workflow, documentation or approval task.
 
+**Which games have prices at both books?** A board count alone cannot tell you. [Check DraftKings and FanDuel in one public NBA sample](https://jacobiusmakes.github.io/parlayapi-collections/two-books/) without an account. If the fields fit your project, [get a free API key and start with NBA moneylines](https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&utm_source=github&utm_medium=repository&utm_campaign=mcp_setup&utm_content=board_to_price). Keep your key out of the chat.
+
 If a sportsbook shows a recent poll, [check what that clock measures](docs/source-quality-inspector.md). Use MCP Inspector to capture a public source report and open it in the browser reader to compare poll and archive-write ages.
 
 Already using sportsdata-mcp? [Try the ParlayAPI provider](docs/sportsdata-provider.md) to inspect one NBA quote or check the date range for an archive source. Both tools work without a key.
