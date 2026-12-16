@@ -22,6 +22,8 @@ If a sportsbook shows a recent poll, [check what that clock measures](docs/sourc
 
 Already using sportsdata-mcp? [Try the ParlayAPI provider](docs/sportsdata-provider.md) to inspect one NBA quote or check the date range for an archive source. Both tools work without a key.
 
+**Do three agents need three odds calls?** [Run a local MCP budget check](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/agent-budget.md) or [edit an NBA schedule](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/1/6/30/1/h2h). See when a scoreboard, alert and recap can reuse one snapshot. No key needed for the estimate.
+
 ## Install in Claude Desktop
 
 Open the [latest desktop release](https://github.com/JacobiusMakes/parlay-api-mcp/releases/latest)
