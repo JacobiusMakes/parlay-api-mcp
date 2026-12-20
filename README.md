@@ -22,7 +22,9 @@ If a sportsbook shows a recent poll, [check what that clock measures](docs/sourc
 
 Already using sportsdata-mcp? [Try the ParlayAPI provider](docs/sportsdata-provider.md) to inspect one NBA quote or check the date range for an archive source. Both tools work without a key.
 
-**Do three agents need three odds calls?** [Run a local MCP budget check](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/agent-budget.md) or [edit an NBA schedule](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/1/6/30/1/h2h). See when a scoreboard, alert and recap can reuse one snapshot. No key needed for the estimate.
+**Do three agents need three odds calls?** Suppose a scoreboard, an alert and a recap all need the same US NBA moneylines. Check once a minute for six hours on 30 nights. Three separate calls per minute use **32,400 credits**. If your app calls `parlayapi_get_odds` once per minute and shares that snapshot within the same private workflow, it uses **10,800**.
+
+[Run the local budget check](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/agent-budget.md) or [edit the NBA schedule](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/1/6/30/1/h2h) without a key. The shared schedule fits [Starter monthly](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=repository&utm_campaign=mcp_shared_nba&utm_content=starter_monthly), leaving **9,200 of 20,000 credits** for retries and other calls. Your app schedules the checks. The server counts each request separately.
 
 ## Install in Claude Desktop
 
