@@ -18,6 +18,8 @@ For a first request, [check one sport on the public board](docs/first-board-chec
 
 **Which games have prices at both books?** A board count alone cannot tell you. [Check DraftKings and FanDuel in one public NBA sample](https://jacobiusmakes.github.io/parlayapi-collections/two-books/) without an account. If the fields fit your project, [get a free API key and start with NBA moneylines](https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&utm_source=github&utm_medium=repository&utm_campaign=mcp_setup&utm_content=board_to_price). Keep your key out of the chat.
 
+[Turn a single NBA response into bookmaker rows in Python](docs/first-board-check.md#nba-moneyline-rows). Run the fictional example offline, then use the same code for one private NBA moneyline call. Missing team prices stay null.
+
 If a sportsbook shows a recent poll, [check what that clock measures](docs/source-quality-inspector.md). Use MCP Inspector to capture a public source report and open it in the browser reader to compare poll and archive-write ages.
 
 Already using sportsdata-mcp? [Try the ParlayAPI provider](docs/sportsdata-provider.md) to inspect one NBA quote or check the date range for an archive source. Both tools work without a key.
