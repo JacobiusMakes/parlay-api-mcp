@@ -28,6 +28,8 @@ Already using sportsdata-mcp? [Try the ParlayAPI provider](docs/sportsdata-provi
 
 [Run the local budget check](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/agent-budget.md) or [edit the NBA schedule](https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/#schedule-v1/nba/1/6/30/1/h2h) without a key. The shared schedule fits [Starter monthly](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=repository&utm_campaign=mcp_shared_nba&utm_content=starter_monthly), leaving **9,200 of 20,000 credits** for retries and other calls. Your app schedules the checks. The server counts each request separately.
 
+What if the three readers only share part of the night? [Try 206 versus 207 shared checks](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/agent-budget.md#when-only-some-checks-are-shared). One extra shared minute each night brings the same NBA schedule under 20,000 credits.
+
 ## Install in Claude Desktop
 
 Open the [latest desktop release](https://github.com/JacobiusMakes/parlay-api-mcp/releases/latest)

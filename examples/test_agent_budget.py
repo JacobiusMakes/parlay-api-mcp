@@ -49,6 +49,45 @@ class BudgetTests(unittest.TestCase):
                     self.assertEqual(r["shared"]["credits"], 720 * size)
                     self.assertEqual(r["duplicate_credits"], 1440 * size)
 
+    def test_one_shared_refresh_can_cross_the_monthly_limit(self):
+        for checks, calls, left in [(0, 32400, -12400), (206, 20040, -40),
+                                    (207, 19980, 20), (360, 10800, 9200)]:
+            with self.subTest(checks=checks):
+                r = plan("nba", ["h2h"], 1, 6, 30, 3, 20000, shared_checks=checks)
+                self.assertEqual(r["mixed"], {"calls": calls, "credits": calls, "remaining": left})
+                self.assertEqual(r["minimum_shared_checks"], 207)
+
+    def test_zero_required_and_impossible_cases(self):
+        for readers, budget, needed in [(1, 720, 0), (1, 719, None), (3, 2160, 0),
+                                        (3, 1000, 20), (3, 719, None), (3, 720, 24)]:
+            with self.subTest(readers=readers, budget=budget):
+                r = plan("nhl", ["totals"], 15, 6, 30, readers, budget, shared_checks=20)
+                self.assertEqual(r["minimum_shared_checks"], needed)
+                if readers == 1:
+                    self.assertEqual(r["mixed"], r["separate"])
+
+    def test_multiple_markets_and_partial_days(self):
+        # Four days of four hourly checks. One shared and three pairs per day.
+        r = plan("nfl", ["spreads", "totals", "h2h"], 60, 4, 4, 2, 83, shared_checks=1)
+        self.assertEqual(r["mixed"], {"calls": 28, "credits": 84, "remaining": -1})
+        self.assertEqual(r["minimum_shared_checks"], 2)
+        for bad in (True, -1, 5, 1.5, "1"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                plan("nba", ["h2h"], 60, 4, 4, 3, 500, shared_checks=bad)
+
+    def test_mixed_cli_is_offline_and_keeps_the_calculator_scope_clear(self):
+        with patch("socket.socket", side_effect=AssertionError("network")), \
+             contextlib.redirect_stdout(io.StringIO()) as out:
+            main(["--shared-checks", "206"])
+        self.assertIn("Mixed: 20,040 calls, 20,040 credits, 40 over budget", out.getvalue())
+        self.assertIn("Credits saved by this mix versus separate calls: 12,360", out.getvalue())
+        self.assertIn("207 of 360", out.getvalue())
+        self.assertIn("fully shared", out.getvalue())
+        self.assertIn("#when-only-some-checks-are-shared", out.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            main(["--shared-checks", "360", "--budget", "0"])
+        self.assertIn("Even full sharing", out.getvalue())
+
     def test_stop_on_invalid_settings(self):
         args = ["nba", ["h2h"], 1, 6, 30, 3, 20000]
         for i, bad in [(0, "mlb"), (1, []), (1, ["h2h", "h2h"]), (1, ["props"]),

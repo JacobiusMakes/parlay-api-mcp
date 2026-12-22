@@ -8,8 +8,8 @@ MARKETS = ("h2h", "spreads", "totals")
 CALCULATOR = "https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/"
 
 
-def plan(league, markets, minutes, hours, days, readers, budget):
-    """Compare separate identical calls with one response per synchronized refresh."""
+def plan(league, markets, minutes, hours, days, readers, budget, *, shared_checks=None):
+    """Budget one private workflow, with the same sharing pattern each active day."""
     if league not in SPORTS:
         raise ValueError("Choose nba, nfl or nhl")
     if not isinstance(markets, (list, tuple)) or not markets:
@@ -24,15 +24,24 @@ def plan(league, markets, minutes, hours, days, readers, budget):
     if readers < 1 or budget < 0:
         raise ValueError("Use at least one reader and a nonnegative credit budget")
 
-    refreshes = days * hours * (60 // minutes)
-    credits = refreshes * len(ordered)
+    daily = hours * (60 // minutes)
+    if shared_checks is not None and (type(shared_checks) is not int or not 0 <= shared_checks <= daily):
+        raise ValueError(f"Use 0 to {daily} shared checks per active day")
 
-    def usage(copies):
-        return {
-            "calls": refreshes * copies,
-            "credits": credits * copies,
-            "remaining": budget - credits * copies,
-        }
+    def usage(shared):
+        calls = days * (shared + (daily - shared) * readers)
+        credits = calls * len(ordered)
+        return {"calls": calls, "credits": credits, "remaining": budget - credits}
+
+    separate, shared = usage(0), usage(daily)
+    if separate["remaining"] >= 0:
+        minimum = 0
+    elif shared["remaining"] < 0:
+        minimum = None
+    else:
+        # Each additional daily shared check removes readers - 1 calls on every active day.
+        savings = days * (readers - 1) * len(ordered)
+        minimum = (-separate["remaining"] + savings - 1) // savings
 
     return {
         "example": {
@@ -42,9 +51,12 @@ def plan(league, markets, minutes, hours, days, readers, budget):
                 "markets": ",".join(ordered), "odds_format": "decimal",
             },
         },
-        "separate": usage(readers),
-        "shared": usage(1),
-        "duplicate_credits": (readers - 1) * credits,
+        "separate": separate,
+        "shared": shared,
+        "mixed": usage(shared_checks) if shared_checks is not None else None,
+        "checks_per_day": daily,
+        "minimum_shared_checks": minimum,
+        "duplicate_credits": separate["credits"] - shared["credits"],
         "shared_schedule": (
             f"{CALCULATOR}#schedule-v1/{league}/{minutes}/{hours}/{days}/1/"
             + "-".join(ordered)
@@ -61,6 +73,9 @@ def main(argv=None):
     p.add_argument("--days", type=int, default=30, help="Active days in this billing month")
     p.add_argument("--readers", type=int, default=3, help="Readers asking at the same instant")
     p.add_argument("--budget", type=int, default=20000, help="Your credit budget for this job")
+    p.add_argument("--shared-checks", type=int,
+                   help="Checks per active day where all readers reuse one response. "
+                        "At every other check each reader calls separately.")
     args = p.parse_args(argv)
     try:
         result = plan(**vars(args))
@@ -68,14 +83,30 @@ def main(argv=None):
         p.error(str(exc))
     print("Example MCP tool arguments (no request sent)")
     print(json.dumps(result["example"]))
-    for key in ("separate", "shared"):
+    for key in ("separate", "shared", "mixed"):
         row = result[key]
+        if row is None:
+            continue
         balance = row["remaining"]
         label = "left" if balance >= 0 else "over budget"
         print(f"{key.title()}: {row['calls']:,} calls, {row['credits']:,} credits, "
               f"{abs(balance):,} {label}")
-    print(f"Duplicate credits avoided if shared: {result['duplicate_credits']:,}")
-    print("Edit the single shared schedule:", result["shared_schedule"])
+    if result["mixed"] is None:
+        print(f"Duplicate credits avoided if shared: {result['duplicate_credits']:,}")
+    else:
+        saved = result["separate"]["credits"] - result["mixed"]["credits"]
+        print(f"Credits saved by this mix versus separate calls: {saved:,}")
+    minimum = result["minimum_shared_checks"]
+    if minimum is None:
+        print("Even full sharing exceeds this budget.")
+    elif minimum == 0:
+        print("Separate calls fit this budget.")
+    else:
+        print(f"To fit the budget, share at least {minimum} of {result['checks_per_day']} "
+              "checks each active day.")
+    print("Worked example: https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/"
+          "docs/agent-budget.md#when-only-some-checks-are-shared")
+    print("Calculator for the fully shared schedule only:", result["shared_schedule"])
 
 
 if __name__ == "__main__":
