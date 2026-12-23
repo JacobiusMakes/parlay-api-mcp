@@ -1,12 +1,84 @@
-# parlayapi-mcp
+# ParlayAPI MCP server: sports odds and player props for AI assistants
 
 mcp-name: io.github.JacobiusMakes/parlayapi
 
-MCP server for [ParlayAPI](https://parlay-api.com). Exposes sports
-odds, prediction-market data, live dashboard previews, source-quality
-proof, and frictionless agent signup as native tools for any
-MCP-compatible client (Claude Desktop, Cursor, OpenClaw, custom
-assistants).
+An MCP server that lets Claude Code, Cursor, VS Code and other MCP clients read moneylines, spreads, totals and player props from about 30 sportsbooks, exchanges and fantasy apps (including DraftKings, FanDuel, PrizePicks and Underdog) through [ParlayAPI](https://parlay-api.com).
+
+**Price:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)). A moneyline call for one region costs 1 credit, a player props call 3, an arbitrage scan 10.
+
+## Claude Code
+
+One command, nothing to install. Replace `YOUR_KEY` with a [free key](https://parlay-api.com/signup):
+
+```sh
+claude mcp add --transport http parlayapi https://parlay-api.com/mcp/http --header "Authorization: Bearer YOUR_KEY"
+```
+
+To look around without a key, leave off `--header ...`. The public tools (sports on the board, search, pricing, source quality) work; odds and props need a key. The server can also act when you ask: `parlayapi_signup` creates a free account, `parlayapi_magic_link` emails a login link and `parlayapi_checkout_link` asks for a checkout link (none of the three needs a key), and `parlayapi_set_bettable_books` saves which books you use. Add `--scope user` to have the server in every project. Check it with `claude mcp list`.
+
+## Cursor
+
+Put this in `.cursor/mcp.json` (or `~/.cursor/mcp.json`) and set `PARLAYAPI_KEY` in your environment:
+
+```json
+{
+  "mcpServers": {
+    "parlayapi": {
+      "url": "https://parlay-api.com/mcp/http",
+      "headers": { "Authorization": "Bearer ${env:PARLAYAPI_KEY}" }
+    }
+  }
+}
+```
+
+## VS Code
+
+Put this in `.vscode/mcp.json`. VS Code asks for the key once and stores it:
+
+```json
+{
+  "inputs": [
+    { "type": "promptString", "id": "parlayapi-key", "description": "ParlayAPI key", "password": true }
+  ],
+  "servers": {
+    "parlayapi": {
+      "type": "http",
+      "url": "https://parlay-api.com/mcp/http",
+      "headers": { "Authorization": "Bearer ${input:parlayapi-key}" }
+    }
+  }
+}
+```
+
+## Five questions to ask
+
+The answers are shortened from real responses read on December 23, 2026 between 19:40 and 19:55 UTC. Prices move, so yours will differ.
+
+**1. Which sports have events on the board right now?** (no key needed)
+> NBA 70, NFL 81, NHL 34, NCAA football 92, NCAA basketball 15, table tennis 135, and more.
+
+**2. Compare tonight's NBA moneylines at DraftKings and FanDuel, in American odds.**
+> Hawks vs Pistons: DraftKings -142 / +119, FanDuel -142 / +120. Celtics vs Trail Blazers: DraftKings -463 / +358, FanDuel -450 / +350.
+
+**3. What are Jamal Murray's points lines on PrizePicks and Underdog?**
+> Standard line 24.5 on both. PrizePicks also lists other lines, such as 19.5 and 23.5.
+
+**4. What are the spread and total for Nuggets at Lakers tonight at DraftKings and FanDuel?**
+> Lakers -3.5: DraftKings -111, FanDuel -110. Total 234.5: over -108, under -112 at both.
+
+**5. What do the plans cost?** (no key needed)
+> Free $0 for 1,000 credits a month, Starter $5 for 20,000, Pro $20 for 100,000, Business $40 for 1,000,000.
+
+Name the sport, bookmakers and player in your question. Unfiltered odds and props responses can be too large for an assistant to read.
+
+## What it does not have
+
+- No live Pinnacle odds. A delayed pregame feed, `pinnacle_delayed`, is returned when requested on its own.
+- bet365 and Caesars are partial: pregame lines and some props, no in-play.
+- No Kalshi game prices for NBA, NFL, NHL or college games.
+- No tool for historical odds or closing lines in this server. Use the [REST API](https://parlay-api.com/historical-odds-api) for those.
+- It places no bets. Each price carries its own update time, and age differs by bookmaker.
+- The MIT license covers this code. Use of API data follows the [Terms](https://parlay-api.com/terms).
 
 ## First connection
 
@@ -204,4 +276,4 @@ MIT
 
 ---
 
-Part of the [ParlayAPI](https://parlay-api.com) ecosystem: a real-time sports odds API with a free tier of 1,000 credits per month, no card required. Explore all the tools at [github.com/JacobiusMakes](https://github.com/JacobiusMakes).
+Part of the [ParlayAPI](https://parlay-api.com) ecosystem: a sports odds API with a free tier of 1,000 credits per month, no card required. Explore all the tools at [github.com/JacobiusMakes](https://github.com/JacobiusMakes).
