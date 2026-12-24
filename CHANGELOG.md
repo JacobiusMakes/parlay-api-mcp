@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- A refused call now says why: the API's error code, message and next step (for example out of credits with the reset date, unknown sport key, rejected key or rate limit). Before, MCP SDK 2.x showed only "Error executing tool ...". The hosted server at parlay-api.com/mcp/http already did this.
+- `parlayapi_signup` for an email that already has an account answers `account_exists` instead of failing.
+- `parlayapi_book_coverage` returns the summary, book totals and up to 25 rows (failing and warning first), with `sport_key`, `bookmaker` and `limit` filters. The full table was about 580,000 characters on December 24, 2026.
+- An empty odds, props or best-line answer says what that can mean, such as a sport out of season.
+- The Cursor plugin configuration pins 0.3.8.
+
 ## 0.3.8
 
 - Forward an available configured or per-request API key when requesting a checkout link. Account ownership remains validated by the backend; keyless requests retain the existing email flow.

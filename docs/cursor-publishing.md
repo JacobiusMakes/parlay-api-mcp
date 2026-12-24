@@ -25,7 +25,7 @@ When your project needs account-backed odds, [create a ParlayAPI account](https:
 ## Install the local plugin
 
 This repository includes a Cursor plugin manifest in `.cursor-plugin/plugin.json`.
-It loads `cursor-mcp.json` and the `parlayapi-mcp` 0.3.6 package.
+It loads `cursor-mcp.json` and the `parlayapi-mcp` 0.3.8 package.
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on the machine
 that runs the MCP server. The existing `.plugin/` metadata serves a separate
 community format; use this repository's Cursor manifest for the official portal.

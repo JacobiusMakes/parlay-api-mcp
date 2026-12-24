@@ -1,6 +1,6 @@
 # Support
 
-Questions and bug reports are welcome. Email to support@parlay-api.com is recorded in the support ticket system and may receive an automated acknowledgment before a substantive reply. Response and fix times vary; no same-day commitment is implied.
+Questions and bug reports are welcome. Email to support@parlay-api.com opens a support ticket. Expected reply time, not a guarantee: under 24 hours on paid plans, under 48 hours on the Free plan.
 
 ## Where to go
 

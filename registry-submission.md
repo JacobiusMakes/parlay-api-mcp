@@ -12,7 +12,7 @@ https://github.com/modelcontextprotocol/servers. To add parlayapi-mcp:
 2. Add an entry to `README.md` under "Community" (alphabetical):
 
 ```markdown
-- **[ParlayAPI](https://github.com/JacobiusMakes/ParlayAPI/tree/main/mcp-server)** - Sports betting odds, player props, and prediction-market data from 32 bookmakers. Free-tier signup tool means agents can provision an account and start using it in one call.
+- **[ParlayAPI](https://github.com/JacobiusMakes/parlay-api-mcp)** - Sports betting odds, player props, and prediction-market data from about 30 sportsbooks, exchanges and fantasy apps. Free-tier signup tool means agents can provision an account and start using it in one call.
 ```
 
 3. Open PR. They review within a day or two.
@@ -26,7 +26,7 @@ https://smithery.ai/server/new with this metadata:
 name: parlayapi
 displayName: ParlayAPI
 description: Sports odds, live dashboard previews, source-quality proof, and frictionless agent signup
-repository: https://github.com/JacobiusMakes/ParlayAPI
+repository: https://github.com/JacobiusMakes/parlay-api-mcp
 homepage: https://parlay-api.com/mcp
 license: MIT
 keywords: [sports, betting, odds, agent, signup, claude, gpt, mcp]
@@ -65,7 +65,7 @@ Open submission at https://mcp.so/submit. Include the server.json:
 {
   "name": "parlayapi-mcp",
   "description": "Sports odds, player props, live dashboard previews, source-quality proof, prediction-market data, and frictionless agent signup. Free tier exists.",
-  "repository": "https://github.com/JacobiusMakes/ParlayAPI",
+  "repository": "https://github.com/JacobiusMakes/parlay-api-mcp",
   "homepage": "https://parlay-api.com/mcp",
   "package_name": "parlayapi-mcp",
   "package_registry": "pypi",
@@ -74,7 +74,7 @@ Open submission at https://mcp.so/submit. Include the server.json:
     {"name": "parlayapi_live_command_center", "description": "Public best-line preview from the /live dashboard"},
     {"name": "parlayapi_source_quality", "description": "Public source freshness and quality metadata"},
     {"name": "parlayapi_book_coverage", "description": "Public per-book coverage proof"},
-    {"name": "parlayapi_get_odds", "description": "h2h, spreads, totals across 32 bookmakers"},
+    {"name": "parlayapi_get_odds", "description": "h2h, spreads, totals across bookmakers"},
     {"name": "parlayapi_get_props", "description": "Player prop odds (DK, FanDuel, BetMGM, PrizePicks, Underdog, etc.)"},
     {"name": "parlayapi_best_line", "description": "Best price per outcome across all bookmakers"}
   ],

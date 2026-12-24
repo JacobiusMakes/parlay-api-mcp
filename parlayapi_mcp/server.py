@@ -33,7 +33,9 @@ Or after `pip install parlayapi-mcp`:
 """
 from __future__ import annotations
 
+import contextlib
 import contextvars
+import json
 import os
 import sys
 from typing import Any
@@ -89,7 +91,93 @@ def current_api_key() -> str:
     return _REQUEST_API_KEY.get() or API_KEY
 
 
-def _client(needs_key: bool = True, *, optional_key: bool = False) -> httpx.Client:
+# The API says why it refused a call. These are the fallbacks for a body that
+# carries no words of its own.
+_STATUS_HINTS = {
+    401: ("UNAUTHORIZED", "Check the API key that is sent with the request."),
+    402: ("PAYMENT_REQUIRED", "Call parlayapi_account_info, then parlayapi_get_pricing."),
+    403: ("FORBIDDEN", "Call parlayapi_account_info to see the plan and the credits left."),
+    404: ("NOT_FOUND", "Check the sport key with parlayapi_list_sports."),
+    422: ("INVALID_PARAMETER", "Check the parameter names and values."),
+    429: ("RATE_LIMITED", "Wait a few seconds, then try once more."),
+}
+
+
+def _refusal_text(status: int, body: str, headers: Any, secret: str) -> str:
+    """One JSON object with error, message and hint for a refused request."""
+    code, hint = _STATUS_HINTS.get(status, (
+        "SERVER_ERROR" if status >= 500 else "REQUEST_REFUSED",
+        "Try again shortly." if status >= 500 else "Check the request."))
+    message = ""
+    extra: dict[str, Any] = {}
+    try:
+        data = json.loads(body)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        data = data.get("detail", data)
+    if isinstance(data, str):
+        message = data
+    elif isinstance(data, list):  # parameter validation
+        message = "; ".join(
+            str(item.get("msg")) for item in data if isinstance(item, dict))
+    elif isinstance(data, dict):
+        code = str(data.get("error") or data.get("code") or code)
+        message = str(data.get("message") or "")
+        hint = str(data.get("hint") or "") or hint
+        # Keep the rest, such as credits_reset_at and upgrade_url.
+        for name, value in data.items():
+            if name not in ("error", "code", "message", "hint", "status") and (
+                    len(json.dumps(value, default=str)) <= 1500):
+                extra[name] = value
+    out = {"error": code, "status": status,
+           "message": message or f"The request was refused (HTTP {status}).",
+           "hint": hint, **extra}
+    if headers.get("retry-after"):
+        out["retry_after_seconds"] = headers["retry-after"]
+    text = json.dumps(out, default=str, ensure_ascii=False)
+    return text.replace(secret, "[key]") if secret else text
+
+
+def _refuse(response: httpx.Response) -> None:
+    """Turn a refused request into an error the assistant can read."""
+    # A 409 on signup means the account exists; parlayapi_signup answers that.
+    if response.status_code < 400 or (
+        response.status_code == 409 and response.request.url.path.endswith("/agent/signup")
+    ):
+        return
+    response.read()
+    # SDK 2.x hides the text of any exception other than ToolError.
+    raise _ToolError(_refusal_text(
+        response.status_code, response.text, response.headers, current_api_key()))
+
+
+@contextlib.contextmanager
+def _session(headers: dict[str, str]):
+    with httpx.Client(base_url=BASE_URL, headers=headers, timeout=20.0,
+                      event_hooks={"response": [_refuse]}) as client:
+        try:
+            yield client
+        except httpx.TransportError as exc:
+            raise _ToolError(
+                f"The API did not answer ({type(exc).__name__}). Try again, or "
+                "narrow the request with bookmakers or markets."
+            ) from exc
+
+
+_NOTHING_LISTED = (
+    "Nothing came back for this sport and these filters. The sport may be out "
+    "of season or have no games listed now, or the filters may match nothing. "
+    "parlayapi_live_sports shows which sports have events, without a key."
+)
+
+
+def _listed(name: str, rows: Any) -> dict[str, Any]:
+    """Wrap rows for a tool answer, and say what an empty list can mean."""
+    return {name: rows} if rows != [] else {name: rows, "note": _NOTHING_LISTED}
+
+
+def _client(needs_key: bool = True, *, optional_key: bool = False):
     headers = {"User-Agent": f"parlayapi-mcp/{_VERSION}"}
     if needs_key or optional_key:
         key = current_api_key()
@@ -107,7 +195,7 @@ def _client(needs_key: bool = True, *, optional_key: bool = False) -> httpx.Clie
             )
         if key:
             headers["X-API-KEY"] = key
-    return httpx.Client(base_url=BASE_URL, headers=headers, timeout=20.0)
+    return _session(headers)
 
 
 # ── Signup / billing ──────────────────────────────────────────────────
@@ -122,9 +210,9 @@ def parlayapi_signup(
     """Create a free-tier ParlayAPI account for the given email.
 
     Returns the API key, a magic-login URL the user can click to access
-    their dashboard, and a Stripe upgrade URL. Idempotent: if the email
-    already has an account, returns exists=true with the login URL only
-    (the existing API key is intentionally NOT exposed for security).
+    their dashboard, and a Stripe upgrade URL. If the email already has an
+    account, returns status="account_exists" and no key: the existing key
+    is not exposed.
 
     Use this when a user wants to start building with ParlayAPI and
     does not have a key yet. After signup, ask the user to add the
@@ -143,6 +231,16 @@ def parlayapi_signup(
             "/v1/agent/signup",
             json={"email": email, "intended_use": intended_use, "agent_id": agent_id},
         )
+        if r.status_code == 409:
+            return {
+                "status": "account_exists",
+                "message": (
+                    "This email already has a ParlayAPI account, so no new key was "
+                    "made. Log in at login_url, or call parlayapi_magic_link with "
+                    "this email. The key is in the dashboard."
+                ),
+                "login_url": f"{BASE_URL}/login",
+            }
         r.raise_for_status()
         return r.json()
 
@@ -261,12 +359,20 @@ def parlayapi_source_quality(minutes: int = 10, limit: int = 40) -> dict[str, An
 def parlayapi_book_coverage(
     window_minutes: int = 15,
     include_warn: bool = True,
+    sport_key: str = "",
+    bookmaker: str = "",
+    limit: int = 25,
 ) -> dict[str, Any]:
     """Return public per-book coverage gates.
 
     No API key required. This is the proof surface for whether each
     source survives freshness, normalization, database, REST-shape, and
     stream-shape checks.
+
+    The answer holds the summary, totals per book and up to `limit` of the
+    per-market rows, failing and warning rows first. total_rows says how many
+    rows matched. Narrow with sport_key (e.g. "basketball_nba") or bookmaker
+    (e.g. "draftkings"). The summary and book totals cover all sports.
     """
     params = {
         "window_minutes": max(5, min(int(window_minutes), 1440)),
@@ -275,7 +381,19 @@ def parlayapi_book_coverage(
     with _client(needs_key=False) as c:
         r = c.get("/v1/meta/book-coverage", params=params)
         r.raise_for_status()
-        return r.json()
+        data = r.json()
+    # The whole table is several hundred thousand characters, more than an
+    # assistant can read.
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        return data
+    rows = [
+        row for row in data["items"]
+        if (not sport_key or row.get("sport_key") == sport_key)
+        and (not bookmaker or row.get("bookmaker") == bookmaker)
+    ]
+    rows.sort(key=lambda row: {"fail": 0, "warn": 1}.get(row.get("status"), 2))
+    shown = rows[:max(1, min(int(limit), 100))]
+    return {**data, "items": shown, "total_rows": len(rows), "returned_rows": len(shown)}
 
 
 @mcp.tool()
@@ -308,7 +426,7 @@ def parlayapi_get_odds(
         markets: Comma-separated. h2h, spreads, totals.
         regions: us, us2, uk, eu, fr, au, ca, mx, latam, br, asia. Comma-separated for multiple.
         bookmakers: Comma-separated bookmaker keys (optional).
-            Examples: pinnacle, draftkings, fanduel, bovada, caesars.
+            Examples: draftkings, fanduel, betmgm, bovada, caesars.
         odds_format: decimal | american
     """
     with _client() as c:
@@ -321,7 +439,7 @@ def parlayapi_get_odds(
             params["bookmakers"] = bookmakers
         r = c.get(f"/v1/sports/{sport_key}/odds", params=params)
         r.raise_for_status()
-        return {"events": r.json()}
+        return _listed("events", r.json())
 
 
 @mcp.tool()
@@ -356,7 +474,7 @@ def parlayapi_get_props(
             params["include_futures"] = "true"
         r = c.get(f"/v1/sports/{sport_key}/odds/props", params=params)
         r.raise_for_status()
-        return {"props": r.json()}
+        return _listed("props", r.json())
 
 
 @mcp.tool()
@@ -413,7 +531,7 @@ def parlayapi_best_line(
                 "commence_time": ev.get("commence_time"),
                 "best_per_outcome": list(market_best.values()),
             })
-    return {"events": best}
+    return _listed("events", best)
 
 
 @mcp.tool()
@@ -651,14 +769,16 @@ def parlayapi_find_ev(
     """Find positive-EV bets vs a sharp book's no-vig fair line.
 
     Compares every soft book's price against the no-vig fair probability
-    derived from a sharp book (default Pinnacle); rows where a soft book
-    offers better odds than the sharp fair price are +EV. Three-way soccer
+    derived from a sharp book; rows where a soft book offers better odds than
+    that fair price are +EV. ParlayAPI has no live Pinnacle odds, so with the
+    default another book often stands in: each row's sharp_book says which
+    book the fair line came from. Three-way soccer
     markets use a dedicated no-vig pass over home/draw/away, so +EV on the
     draw surfaces too.
 
     Args:
         sport_key: e.g. "basketball_nba", "soccer_epl".
-        sharp_book: Sharp baseline book. Default "pinnacle".
+        sharp_book: Preferred baseline book. Default "pinnacle", with fallbacks.
         min_edge: Minimum edge % to include (e.g. 3 for 3%). Default 2.
         markets: Comma-separated market_keys (optional).
     """

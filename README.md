@@ -123,13 +123,21 @@ The bundle source lives in [`mcpb/`](mcpb/). Rebuild it with
 
 ## Install (manual, any MCP client)
 
+The local server needs Python 3.10 or later. The `uvx` command comes with [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches the package for you:
+
 ```bash
 # Start the stdio server (normally launched by your MCP client):
 uvx --from parlayapi-mcp==0.3.8 parlayapi-mcp
-
-# Or install globally with pip:
-pip install parlayapi-mcp==0.3.8
 ```
+
+Without uv, install it in a virtual environment. Homebrew and most Linux Python installs refuse a system-wide `pip install`.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install parlayapi-mcp==0.3.8
+```
+
+Then set your client's `command` to the full path of `.venv/bin/parlayapi-mcp`, with no `args`. On Windows the file is `.venv\Scripts\parlayapi-mcp.exe`.
 
 ## Configure your MCP client
 
@@ -258,6 +266,7 @@ or account responses in public issues.
 ```bash
 git clone https://github.com/JacobiusMakes/parlay-api-mcp
 cd parlay-api-mcp
+python3 -m venv .venv && . .venv/bin/activate   # Python 3.10 or later
 pip install -e .
 
 # Run against the local API instead of production:
