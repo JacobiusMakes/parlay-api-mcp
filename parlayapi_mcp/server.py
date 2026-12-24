@@ -282,8 +282,9 @@ def parlayapi_book_coverage(
 def parlayapi_list_sports(active_only: bool = True) -> list[dict[str, Any]]:
     """List available sport keys. Use these in subsequent calls.
 
-    Examples: baseball_mlb, basketball_nba, americanfootball_nfl,
-    icehockey_nhl, soccer_epl, mma_ufc, esports_lol, table_tennis_*.
+    Examples: basketball_nba, americanfootball_nfl, icehockey_nhl,
+    baseball_mlb, soccer_epl, mma_mixed_martial_arts, esports_lol,
+    table_tennis_*.
     """
     with _client() as c:
         params = {"all": "true"} if not active_only else {}
@@ -303,7 +304,7 @@ def parlayapi_get_odds(
     """Get game-level odds for a sport from all configured bookmakers.
 
     Args:
-        sport_key: e.g. "baseball_mlb", "soccer_epl"
+        sport_key: e.g. "basketball_nba", "soccer_epl"
         markets: Comma-separated. h2h, spreads, totals.
         regions: us, us2, uk, eu, fr, au, ca, mx, latam, br, asia. Comma-separated for multiple.
         bookmakers: Comma-separated bookmaker keys (optional).
@@ -334,7 +335,7 @@ def parlayapi_get_props(
     """Get player prop odds for a sport.
 
     Args:
-        sport_key: e.g. "baseball_mlb", "basketball_nba"
+        sport_key: e.g. "basketball_nba", "americanfootball_nfl"
         markets: Comma-separated prop market keys (optional).
             Examples: player_points, player_rebounds, player_strikeouts,
             player_passing_yards, player_total_bases.
@@ -370,7 +371,7 @@ def parlayapi_best_line(
     side with the bookmaker offering the best price.
 
     Args:
-        sport_key: e.g. "baseball_mlb"
+        sport_key: e.g. "basketball_nba"
         market: h2h | spreads | totals
         bookmakers: Restrict the search to these books (optional).
     """
@@ -447,7 +448,7 @@ def parlayapi_verdict(
     pass region / books here per call.
 
     Args:
-        sport: sport_key, e.g. "baseball_mlb".
+        sport: sport_key, e.g. "basketball_nba".
         side: the team you'd bet (h2h / spreads), or "over" / "under" (totals / props).
         market: h2h | spreads | totals | a player-prop key (player_hits, player_points, ...).
         home, away: the two teams, to identify the game. Or pass `team` with one name.
@@ -530,10 +531,10 @@ def parlayapi_parlay_verdict(
 
     Args:
         legs: list of leg objects, e.g.
-            [{"sport": "baseball_mlb", "home": "Detroit Tigers",
-              "away": "Kansas City Royals", "market": "h2h", "side": "Detroit Tigers"},
-             {"sport": "baseball_mlb", "team": "Detroit Tigers",
-              "market": "totals", "side": "over", "line": 8.5}]
+            [{"sport": "basketball_nba", "home": "Boston Celtics",
+              "away": "Miami Heat", "market": "h2h", "side": "Boston Celtics"},
+             {"sport": "basketball_nba", "team": "Boston Celtics",
+              "market": "totals", "side": "over", "line": 220.5}]
             Each leg: sport, market (h2h/spreads/totals or a player-prop key),
             side (team, or over/under), home+away or team, player (for props), line.
         region: us (default) | eu | uk | au | ca.
@@ -577,7 +578,7 @@ def parlayapi_best_bets(
     (for a game line, use parlayapi_verdict). Scoped to the user's books.
 
     Args:
-        sport_key: e.g. "baseball_mlb".
+        sport_key: e.g. "basketball_nba".
         region: us (default) | eu | uk | au | ca.
         books: exact CSV of books you can bet at (overrides region).
         limit: max plays to return (default 20).
@@ -622,7 +623,7 @@ def parlayapi_find_arbitrage(
     Availability depends on the requested sport, event, market and source.
 
     Args:
-        sport_key: e.g. "baseball_mlb", "soccer_epl".
+        sport_key: e.g. "basketball_nba", "soccer_epl".
         min_profit: Minimum profit % to include (e.g. 1.5 for 1.5%). Default 0.
         exclude_exchanges: Drop arbs anchored on an exchange (novig/prophetx),
             whose asks can be no-volume. Default False.
@@ -656,7 +657,7 @@ def parlayapi_find_ev(
     draw surfaces too.
 
     Args:
-        sport_key: e.g. "baseball_mlb", "soccer_epl".
+        sport_key: e.g. "basketball_nba", "soccer_epl".
         sharp_book: Sharp baseline book. Default "pinnacle".
         min_edge: Minimum edge % to include (e.g. 3 for 3%). Default 2.
         markets: Comma-separated market_keys (optional).
@@ -682,7 +683,7 @@ def parlayapi_consensus(
     markets return separate home, draw, and away consensus rows.
 
     Args:
-        sport_key: e.g. "baseball_mlb", "soccer_epl".
+        sport_key: e.g. "basketball_nba", "soccer_epl".
         markets: Comma-separated market_keys (optional), e.g. "moneyline,totals".
     """
     with _client() as c:
@@ -711,7 +712,7 @@ def parlayapi_find_middles(
     and per-$100 economics: profit_if_hit and net_if_above/below_window.
 
     Args:
-        sport_key: e.g. "baseball_mlb", "basketball_nba".
+        sport_key: e.g. "basketball_nba", "americanfootball_nfl".
         min_gap: Minimum window width in points/runs/goals. Default 1.0.
         markets: Comma-separated market_keys to limit the scan (optional),
             e.g. "totals" or "player_points".
@@ -741,7 +742,7 @@ def docs_quickstart() -> str:
 ```python
 import requests
 r = requests.get(
-    "https://parlay-api.com/v1/sports/baseball_mlb/odds",
+    "https://parlay-api.com/v1/sports/basketball_nba/odds",
     params={"markets": "h2h", "regions": "us"},
     headers={"X-API-KEY": "YOUR_KEY"},
 )
@@ -751,7 +752,7 @@ print(r.json())
 ## JS / Node
 ```js
 const r = await fetch(
-  "https://parlay-api.com/v1/sports/baseball_mlb/odds?markets=h2h&regions=us",
+  "https://parlay-api.com/v1/sports/basketball_nba/odds?markets=h2h&regions=us",
   { headers: { "X-API-KEY": "YOUR_KEY" } }
 );
 const events = await r.json();
