@@ -76,7 +76,7 @@ Name the sport, bookmakers and player in your question. Unfiltered odds and prop
 - No live Pinnacle odds. A delayed pregame feed, `pinnacle_delayed`, is returned when requested on its own.
 - bet365 and Caesars are partial: pregame lines and some props, no in-play.
 - No Kalshi game prices for NBA, NFL, NHL or college games.
-- No tool for historical odds or closing lines in this server. Use the [REST API](https://parlay-api.com/historical-odds-api) for those.
+- The local package here has no tool for historical odds or closing lines. The hosted server at `https://parlay-api.com/mcp/http` has `parlayapi_closing_lines` (closing prices of past games: your key, 10 credits for a call that finds rows, as far back as your plan reads). For other history use the [REST API](https://parlay-api.com/historical-odds-api).
 - It places no bets. Each price carries its own update time, and age differs by bookmaker.
 - The MIT license covers this code. Use of API data follows the [Terms](https://parlay-api.com/terms).
 
