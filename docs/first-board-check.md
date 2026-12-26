@@ -6,6 +6,8 @@ To check another league, [find its sport key](https://jacobiusmakes.github.io/pa
 
 Already have the event count? [Turn one NBA odds response into bookmaker rows](#nba-moneyline-rows) and see the monthly cost of checking every five minutes.
 
+Comparing spreads or totals? [See how one point can change the result](#compare-prices-at-the-same-line) with a small offline example.
+
 ## Run the example
 
 From a checkout of this repository, install the server in a Python virtual environment and run the example.
@@ -54,6 +56,57 @@ Try this fictional example in your assistant before using your own data.
 The Comets have a quoted price at each book. Book B's quote is one minute older. A complete two-team comparison is missing the Owls price at Book B. Keep that field empty. The timestamps cannot establish that both prices were available at the same instant.
 
 For a project that already has a specific odds row, the [evaluation lab](https://parlay-api.com/tools/evaluation-lab) lets you check the fields that matter to your application.
+
+## Compare prices at the same line
+
+The final score is 28–23. Over 50.5 wins and Over 51.5 loses. If your assistant
+picks the biggest decimal price labeled “Over”, it can quietly switch bets.
+
+Try this fictional game in Python 3.10+ from the root of a fresh checkout.
+It runs offline, with no key or dependencies.
+
+```python
+from parlayapi_mcp.lines import best_at_point
+
+def quote(book, total, price):
+    return {"key": book, "markets": [{"key": "totals", "outcomes": [
+        {"name": "Over", "point": total, "price": price}
+    ]}]}
+
+game = {"bookmakers": [quote("A", 50.5, 1.91), quote("B", 50.5, 1.95),
+                       quote("C", 51.5, 2.10)]}
+main, alternatives = best_at_point(game, "totals")
+for row in main + alternatives:
+    print(row["name"], row["point"], row["price"], row["bookmaker"])
+```
+
+B has the better price for Over 50.5. C is the only quote at 51.5.
+The local tool on this branch puts B in `best_per_outcome` and C in
+`other_points`. It prefers a line with both sides, then the one with more
+books. Check the point explicitly if your model needs a particular line.
+For spreads, home −3.5 and away +3.5 belong together.
+
+**Using the local server?** Install this checkout with `python -m pip install .`
+in a fresh virtual environment and point your client at that environment's
+`parlayapi-mcp` executable. Configure your key privately. The published 0.3.8
+package can mix lines. On that version, use `parlayapi_get_odds` and filter
+by event, market, side and exact point before comparing prices.
+
+For one real check, ask your assistant to call
+`parlayapi_best_line(sport_key="americanfootball_nfl", market="totals")`
+once and show the bookmaker and price for each quoted point on one game.
+This is a keyed request. The board may have no matching game.
+
+**What would it cost to monitor five Sundays?** Budget four hours per day
+on five days in one billing month. Each check requests the US board for one
+market, estimated at one credit for the board. Count extra tool calls and retries separately.
+
+| Check interval | Estimated monthly credits | Plan for this workload |
+| --- | ---: | --- |
+| Every five minutes | 12 × 4 × 5 = 240 | [Start free with 1,000 credits](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_same_line&utm_content=five_minute) |
+| Every minute | 60 × 4 × 5 = 1,200 | [Choose Starter at $5/month for 20,000 credits](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_same_line&utm_content=minute) |
+
+[Estimate another schedule](https://parlay-api.com/cost) or [check billing for an existing account](https://parlay-api.com/dashboard/billing).
 
 ## NBA moneyline rows
 
