@@ -6,6 +6,8 @@ An MCP server that lets Claude Code, Cursor, VS Code and other MCP clients read 
 
 **Price:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)). A moneyline call for one region costs 1 credit, a player props call 3, an arbitrage scan 10.
 
+**Would your assistant switch bets?** A 28–23 game settles Over 50.5 and Over 51.5 differently. [Run the offline comparison and price a five-Sunday monitor](docs/first-board-check.md#compare-prices-at-the-same-line). The fix is in this checkout. The 0.3.8 package can mix lines.
+
 ## Claude Code
 
 One command, nothing to install. Replace `YOUR_KEY` with a [free key](https://parlay-api.com/signup):
@@ -246,7 +248,7 @@ or account responses in public issues.
 | `parlayapi_list_sports` | key | All available sport keys |
 | `parlayapi_get_odds` | key | Game-level odds (h2h, spreads, totals) for a sport |
 | `parlayapi_get_props` | key | Player prop odds for a sport |
-| `parlayapi_best_line` | key | Best price per outcome across bookmakers |
+| `parlayapi_best_line` | key | Best price per outcome across bookmakers. This checkout separates alternate totals and spreads in `other_points`. |
 | `parlayapi_verdict` | key | One-call "should I bet this?": fair price vs market, best book you can bet at, plain-English BET/PASS call |
 | `parlayapi_set_bettable_books` | key | Remember the user's region/books so verdicts skip books they can't use |
 | `parlayapi_parlay_verdict` | key | Grade a multi-leg parlay: combined fair price, best book to place it, EV, weakest leg, correlation warnings, payout |

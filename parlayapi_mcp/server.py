@@ -42,6 +42,11 @@ from typing import Any
 
 import httpx
 
+if __package__:
+    from .lines import best_at_point
+else:
+    from lines import best_at_point
+
 try:  # mcp SDK >= 2.0 renamed FastMCP to MCPServer and moved it
     from mcp.server.mcpserver import MCPServer as _ServerClass
     from mcp.server.mcpserver.exceptions import ToolError as _ToolError
@@ -486,7 +491,9 @@ def parlayapi_best_line(
     """Find the best (highest) price for each outcome across bookmakers.
 
     Useful for line-shopping bots. Returns one row per game / market /
-    side with the bookmaker offering the best price.
+    side with the bookmaker offering the best price. For spreads and totals,
+    best_per_outcome covers one line. Check other_points for alternatives
+    and match the exact point before quoting a specific bet.
 
     Args:
         sport_key: e.g. "basketball_nba"
@@ -501,35 +508,40 @@ def parlayapi_best_line(
         r.raise_for_status()
         events = r.json()
 
-    # Compute best per (event_id, outcome_name)
     best: list[dict[str, Any]] = []
     for ev in events:
-        market_best: dict[str, dict[str, Any]] = {}
-        for bk in ev.get("bookmakers", []):
-            for m in bk.get("markets", []):
-                if m.get("key") != market:
-                    continue
-                for outcome in m.get("outcomes", []):
-                    name = outcome.get("name", "")
-                    price = outcome.get("price")
-                    if price is None:
+        alternatives = []
+        if market in ("spreads", "totals"):
+            rows, alternatives = best_at_point(ev, market)
+        else:
+            market_best: dict[str, dict[str, Any]] = {}
+            for bk in ev.get("bookmakers", []):
+                for m in bk.get("markets", []):
+                    if m.get("key") != market:
                         continue
-                    cur = market_best.get(name)
-                    if cur is None or price > cur["price"]:
-                        market_best[name] = {
-                            "name": name,
-                            "price": price,
-                            "point": outcome.get("point"),
-                            "bookmaker": bk.get("key"),
-                            "last_update": bk.get("last_update"),
-                        }
-        if market_best:
+                    for outcome in m.get("outcomes", []):
+                        name = outcome.get("name", "")
+                        price = outcome.get("price")
+                        if price is None:
+                            continue
+                        cur = market_best.get(name)
+                        if cur is None or price > cur["price"]:
+                            market_best[name] = {
+                                "name": name,
+                                "price": price,
+                                "point": outcome.get("point"),
+                                "bookmaker": bk.get("key"),
+                                "last_update": bk.get("last_update"),
+                            }
+            rows = list(market_best.values())
+        if rows:
             best.append({
                 "event_id": ev.get("id"),
                 "home_team": ev.get("home_team"),
                 "away_team": ev.get("away_team"),
                 "commence_time": ev.get("commence_time"),
-                "best_per_outcome": list(market_best.values()),
+                "best_per_outcome": rows,
+                **({"other_points": alternatives} if alternatives else {}),
             })
     return _listed("events", best)
 
