@@ -44,8 +44,10 @@ import httpx
 
 if __package__:
     from .lines import best_at_point
+    from .props_page import page_info
 else:
     from lines import best_at_point
+    from props_page import page_info
 
 try:  # mcp SDK >= 2.0 renamed FastMCP to MCPServer and moved it
     from mcp.server.mcpserver import MCPServer as _ServerClass
@@ -454,8 +456,14 @@ def parlayapi_get_props(
     bookmakers: str = "",
     player: str = "",
     include_futures: bool = False,
+    event_id: str | None = None,
+    limit: int = 5000,
+    offset: int = 0,
 ) -> dict[str, Any]:
-    """Get player prop odds for a sport.
+    """Get one player props page. Budget 3 credits per call, even for a small page.
+
+    Inspect page.warnings and page.has_more before summarizing coverage.
+    Report usage and ask before requesting additional pages.
 
     Args:
         sport_key: e.g. "basketball_nba", "americanfootball_nfl"
@@ -465,8 +473,17 @@ def parlayapi_get_props(
         bookmakers: Comma-separated. Examples: prizepicks, underdog,
             sleeper, draftkings, fanduel.
         player: Filter to props mentioning this player name.
-        include_futures: Include season-long futures (default False).
+        include_futures: Request event markets including season-long futures.
+        event_id: Restrict the page to one event ID.
+        limit: Rows to request (1 to 10000). Try 25 for an assistant.
+        offset: Start at zero. Keep filters and limit fixed for the next page.
     """
+    if type(limit) is not int or not 1 <= limit <= 10000:
+        raise _ToolError("Choose a limit from 1 to 10000.")
+    if type(offset) is not int or not 0 <= offset <= 10000:
+        raise _ToolError("Choose an offset from 0 to 10000.")
+    if event_id is not None and not event_id.strip():
+        raise _ToolError("Supply a nonblank event ID or omit event_id.")
     with _client() as c:
         params: dict[str, Any] = {}
         if markets:
@@ -476,10 +493,29 @@ def parlayapi_get_props(
         if player:
             params["player"] = player
         if include_futures:
-            params["include_futures"] = "true"
+            params["include_event_markets"] = "true"
+        if event_id is not None:
+            params["eventId"] = event_id.strip()
+        if limit != 5000:
+            params["limit"] = limit
+        if offset:
+            params["offset"] = offset
         r = c.get(f"/v1/sports/{sport_key}/odds/props", params=params)
         r.raise_for_status()
-        return _listed("props", r.json())
+        try:
+            rows = r.json()
+        except ValueError:
+            raise _ToolError("Unreadable props response. Check usage before retrying.") from None
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise _ToolError("Unexpected props response. Check usage before retrying.")
+        page = page_info(r.headers, len(rows), limit=limit, offset=offset)
+        answer = {"page": page, "props": rows}
+        if page["warnings"]:
+            answer["note"] = ("This page alone cannot establish full coverage. Review warnings "
+                              "and remaining credits before making another request.")
+        elif not rows:
+            answer["note"] = "No rows on this page for the requested sport and filters."
+        return answer
 
 
 @mcp.tool()

@@ -8,6 +8,8 @@ Already have the event count? [Turn one NBA odds response into bookmaker rows](#
 
 Comparing spreads or totals? [See how one point can change the result](#compare-prices-at-the-same-line) with a small offline example.
 
+Checking player lines? [Replay a partial NBA props response](#did-my-assistant-see-every-player-prop) and calculate the cost of a second page.
+
 ## Run the example
 
 From a checkout of this repository, install the server in a Python virtual environment and run the example.
@@ -107,6 +109,50 @@ market, estimated at one credit for the board. Count extra tool calls and retrie
 | Every minute | 60 × 4 × 5 = 1,200 | [Choose Starter at $5/month for 20,000 credits](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_same_line&utm_content=minute) |
 
 [Estimate another schedule](https://parlay-api.com/cost) or [check billing for an existing account](https://parlay-api.com/dashboard/billing).
+
+## Did my assistant see every player prop?
+
+You ask for NBA player points. Your assistant shows two rows and says it found no other lines. Was that the whole response, or just the first page?
+
+In the **local source version** of `parlayapi_get_props`, check `page.has_more` alongside the rows. A short list can also come from a failed source. Look for `degraded`, `truncated`, `stale` or `ignored_filters` before drawing conclusions. A false `has_more` only describes the rows the server could read for those filters. Missing counters stay unknown.
+
+### Replay a two-row page offline
+
+Download [the source](https://github.com/JacobiusMakes/parlay-api-mcp/archive/refs/heads/main.zip) and unzip it. From the repository root, run the following in Python 3.10 or later. These fictional response headers go through the same parser as the local tool. No key or install needed.
+
+```python
+from parlayapi_mcp.props_page import page_info
+
+headers = {
+    "X-Result-Limit": "2", "X-Result-Offset": "0",
+    "X-Result-Has-More": "true", "X-Next-Offset": "2",
+    "X-Requests-Last": "3", "X-Requests-Remaining": "997",
+}
+page = page_info(headers, rows=2, limit=2)
+cost = page["credits_used"]
+print(f"{page['rows']} rows, {cost} credits used, {page['credits_remaining']} remaining")
+if page["next_offset"] is not None:
+    print("More rows available at offset", page["next_offset"])
+for pages in (1, 2):
+    checks = 15 * 20
+    label = "page" if pages == 1 else "pages"
+    print(f"{pages} {label} per check: {cost * checks * pages} credits")
+```
+
+### Make one scoped request
+
+For an account-backed check, use [the local Docker setup](../README.md#run-locally-with-docker) built from this checkout. Configure the key privately. Keep it out of chat. This change applies to the local source version. The hosted server and published 0.3.8 package may differ. Give the assistant the following instruction once you have an actual event ID from your project.
+
+> Call parlayapi_get_props once for basketball_nba, markets player_points, bookmakers draftkings, limit 25 and offset 0. Use my event ID for event_id. Ask me for it first if missing. Report rows, warnings, credits used and remaining, and whether there is another page. Stop after this request.
+
+Budget **three credits per page**, even for a small limit. The tool never follows a page automatically. If you need another page, keep the same filters and limit and use the returned `next_offset` only after checking the balance. If more rows are reported without a usable offset, narrow your filters. A changing board can shift rows between requests.
+
+For 15 checks per night on 20 nights, here's what fits if each page costs three credits and the full monthly allowance is available.
+
+- One page each time uses **900 credits**. [Start free with 1,000 credits](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_props_page&utm_content=one_page).
+- Two pages each time use **1,800 credits**. [Choose Starter at $5 a month for 20,000 credits](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_props_page&utm_content=two_pages).
+
+Already have a key? [Check billing and usage](https://parlay-api.com/dashboard/billing). Count event lookups, other requests and retries separately in [the calculator](https://parlay-api.com/cost).
 
 ## NBA moneyline rows
 
