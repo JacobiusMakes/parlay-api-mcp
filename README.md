@@ -10,13 +10,42 @@ An MCP server that lets Claude Code, Cursor, VS Code and other MCP clients read 
 
 ## Claude Code
 
-One command, nothing to install. Replace `YOUR_KEY` with a [free key](https://parlay-api.com/signup):
+**Check the connection before getting a key.** In a project where you haven’t already configured `parlayapi`, add the hosted server for this project only.
 
 ```sh
-claude mcp add --transport http parlayapi https://parlay-api.com/mcp/http --header "Authorization: Bearer YOUR_KEY"
+claude mcp add --scope local --transport http parlayapi https://parlay-api.com/mcp/http
 ```
 
-To look around without a key, leave off `--header ...`. The public tools (sports on the board, search, pricing, source quality) work; odds and props need a key. The server can also act when you ask: `parlayapi_signup` creates a free account, `parlayapi_magic_link` emails a login link and `parlayapi_checkout_link` asks for a checkout link (none of the three needs a key), and `parlayapi_set_bettable_books` saves which books you use. Add `--scope user` to have the server in every project. Check it with `claude mcp list`.
+Start a fresh Claude Code session here and try this prompt.
+
+> Call only `parlayapi_get_pricing` once with no arguments. Show the Free and Starter rows with monthly credits and prices in USD. If the call fails, show the error and stop.
+
+### How many NBA checks fit?
+
+Say you’re checking US NBA odds once a minute for two hours on eight nights a month. That’s **960 requests** either way. Adding spreads to each request changes the budget.
+
+| Markets per request | Monthly credit budget | Smallest plan by credits |
+| --- | ---: | --- |
+| Moneyline | 960 | [Free · 1,000 credits](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=claude_nba_setup&utm_content=moneyline) |
+| Moneyline and spreads | 1,920 | [Starter · $5/month for 20,000 credits](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=claude_nba_setup&utm_content=with_spreads) |
+
+Budget one credit per market for one region, one odds call per check. Extra calls, pages and retries can use more. The example assumes no other usage. [Edit your schedule](https://parlay-api.com/cost) or [check your existing balance](https://parlay-api.com/dashboard/billing).
+
+### Connect a key privately
+
+For hosted odds and props, Claude Code must send a Bearer header. Set `PARLAY_API_KEY` privately in the environment that starts Claude Code. Keep the key out of commands, prompts and project files.
+
+If you added the keyless entry above, remove just that entry with `claude mcp remove --scope local parlayapi` in the same project. In Bash or zsh, run this with the **single quotes intact**. Claude Code resolves the variable when it connects.
+
+```sh
+claude mcp add --scope local --transport http parlayapi https://parlay-api.com/mcp/http --header 'Authorization: Bearer ${PARLAY_API_KEY}'
+```
+
+Restart Claude Code with the variable set. For one metered check, try this prompt.
+
+> Call only `parlayapi_get_odds` once with `{"sport_key":"basketball_nba","markets":"h2h","regions":"us"}`. Show one game with a team, sportsbook and price if available. If the page is empty or the call fails, say so and stop. Do not retry or fetch another page.
+
+Public pricing and discovery work without a key. Signup, emailed login links, checkout links and saved book preferences are separate actions. Authorize them individually.
 
 ## Cursor
 
