@@ -88,6 +88,37 @@ class BudgetTests(unittest.TestCase):
             main(["--shared-checks", "360", "--budget", "0"])
         self.assertIn("Even full sharing", out.getvalue())
 
+    def test_props_pages_are_counted_once_per_period(self):
+        for pages, left, minimum in [(2160, 2720, 315), (3066, 2, 360),
+                                      (3067, -1, None), (3240, -520, None)]:
+            with self.subTest(pages=pages):
+                r = plan("nba", ["h2h"], 1, 6, 30, 3, 20000, props_pages=pages)
+                self.assertEqual(r["shared"]["remaining"], left)
+                self.assertEqual(r["shared"]["calls"], 10800 + pages)
+                self.assertEqual(r["minimum_shared_checks"], minimum)
+                self.assertEqual(r["duplicate_credits"], 21600)
+
+    def test_mixed_job_distinguishes_props_from_game_markets(self):
+        # Five hourly checks, two shared, three with two requests each.
+        r = plan("nba", ["spreads", "h2h"], 60, 5, 1, 2, 25,
+                 shared_checks=2, props_pages=3)
+        self.assertEqual(r["mixed"], {"calls": 11, "credits": 25, "remaining": 0})
+        self.assertEqual(r["minimum_shared_checks"], 2)
+        for pages in (False, -1, 2.1, "2"):
+            with self.subTest(pages=pages), self.assertRaises(ValueError):
+                plan("nba", ["h2h"], 1, 6, 30, 1, 0, props_pages=pages)
+
+    def test_combined_guide_cli_and_scope(self):
+        with patch("socket.socket", side_effect=AssertionError("network")), \
+             contextlib.redirect_stdout(io.StringIO()) as out:
+            main(["--minutes", "15", "--props-pages", "90", "--budget", "1000"])
+        text = out.getvalue()
+        self.assertIn("90 props pages", text)
+        self.assertIn("Shared: 810 calls, 990 credits, 10 left", text)
+        self.assertIn("3 more props pages", text)
+        self.assertIn("excludes props", text)
+        self.assertIn("#how-many-player-props-pages-fit", text)
+
     def test_stop_on_invalid_settings(self):
         args = ["nba", ["h2h"], 1, 6, 30, 3, 20000]
         for i, bad in [(0, "mlb"), (1, []), (1, ["h2h", "h2h"]), (1, ["props"]),

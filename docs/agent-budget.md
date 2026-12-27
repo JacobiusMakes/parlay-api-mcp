@@ -46,6 +46,35 @@ The Starter example leaves just 20 credits. Set `--budget` to what remains for t
 
 Count a shared check only when all readers used one response within the same authorized workflow. The estimate repeats the same counts every active day. If two readers share while a third calls independently, count the actual two calls for that check separately in your own totals. To look at the response before budgeting, [run the NBA example](first-board-check.md#nba-moneyline-rows).
 
+## How many player props pages fit?
+
+You have one NBA board running every minute and want to add a player points alert. How often does that alert need a second page? That can decide which plan fits.
+
+For six hours on each of 30 nights, one shared US moneyline request per minute uses **10,800 credits**. A separate props check every five minutes adds 2,160 requests for the first page alone. Each [successful props page](https://parlay-api.com/docs) costs three credits. On Starter, that leaves room for **906 more pages**. The 907th would put the estimate one credit over 20,000.
+
+Try both sides of that limit, or put in your own page count.
+
+```sh
+python3 examples/agent_budget.py --props-pages 3066
+python3 examples/agent_budget.py --props-pages 3067
+```
+
+Read the **Shared** line if your app fetches game odds once per refresh. The totals include every props page you enter. The calculator link only carries the game odds schedule.
+
+- **Occasional checks** · Moneylines every 15 minutes plus three props pages per night use 720 + 270 = **990 credits**. [Free, 1,000 credits](https://parlay-api.com/signup?utm_source=github&utm_medium=example&utm_campaign=mcp_combined_budget&utm_content=occasional).
+- **One page per check** · Minute-by-minute moneylines plus 2,160 props pages use **17,280 credits**. [Starter, $5 a month](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=example&utm_campaign=mcp_combined_budget&utm_content=one_page) leaves 2,720 credits.
+- **A second page half the time** · The same schedule with 3,240 total pages uses **20,520 credits**. [Pro, $20 a month](https://parlay-api.com/signup?tier=pro&billing_interval=month&utm_source=github&utm_medium=example&utm_campaign=mcp_combined_budget&utm_content=half_second) includes 100,000 credits.
+
+```sh
+python3 examples/agent_budget.py --minutes 15 --props-pages 90 --budget 1000
+python3 examples/agent_budget.py --props-pages 2160 --budget 20000
+python3 examples/agent_budget.py --props-pages 3240 --budget 100000
+```
+
+Use the **total number of billable pages across all readers for the whole period**, including first pages and any billed retries. Only the game odds calls change between sharing scenarios. [Check a partial props response](first-board-check.md#did-my-assistant-see-every-player-prop) before assuming a page covers all players.
+
+Partway through a month? Use the remaining active days, future pages and credits still available for this job. Leave room for other calls. [Review billing](https://parlay-api.com/dashboard/billing) or [compare current plans](https://parlay-api.com/pricing). These estimates cover credit use only. Check your account's access and rate limits separately.
+
 ## Count the requests your agent actually makes
 
 Here is the local server's tool name and argument shape for one refresh.
@@ -58,7 +87,7 @@ Here is the local server's tool name and argument shape for one refresh.
 2. Let the calling application request the snapshot once. Give each authorized step the result and observation time. Keep different customers, credentials, permissions, selections and observation times separate.
 3. Check the next run. If three requests still appear, budget for three. The server does not combine calls for you.
 
-**Fewer calls can still cost the same.** A request for three billable markets in one region costs three credits, as do three separate one-market requests. Reusing identical work is where the savings come from. A requested market can be billable even if it has no prices. Add retries and any extra calls separately. This example excludes props, historical data, bookmaker filters and model token costs.
+**Fewer calls can still cost the same.** A request for three billable markets in one region costs three credits, as do three separate one-market requests. Reusing identical work is where the savings come from. A requested market can be billable even if it has no prices. Add retries and any extra calls separately. This game odds example excludes props, historical data, bookmaker filters and model token costs.
 
 For a different schedule, try two readers checking NFL moneylines, spreads and totals every five minutes on four Sundays.
 
