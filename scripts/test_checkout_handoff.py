@@ -115,6 +115,36 @@ class CheckoutHandoffTests(unittest.TestCase):
         self.assertEqual(self.requests[0].headers["User-Agent"],
                          f"parlayapi-mcp/{self.server._VERSION}")
 
+    def test_blank_or_unknown_choice_never_starts_checkout_or_email(self):
+        for key in ("", "test-owner-key"):
+            self.server.API_KEY = key
+            for tier in ("", "   ", "free", "pro monthly", "unknown", None, False):
+                with self.subTest(keyed=bool(key), tier=tier):
+                    self.requests.clear()
+                    with self.assertRaisesRegex(RuntimeError, "parlayapi_get_pricing") as exc:
+                        self.server.parlayapi_checkout_link("owner@example.test", tier)
+                    self.assertNotIn("owner@example.test", str(exc.exception))
+                    self.assertNotIn("test-owner-key", str(exc.exception))
+                    self.assertEqual(self.requests, [])
+
+    def test_each_explicit_paid_choice_reaches_both_flows_once(self):
+        for key in ("", "test-owner-key"):
+            self.server.API_KEY = key
+            for plan in ("starter", "pro", "business", "enterprise", "scale"):
+                with self.subTest(keyed=bool(key), plan=plan):
+                    self.requests.clear()
+                    result = self.server.parlayapi_checkout_link("owner@example.test", f" {plan.title()} ")
+                    self.assertEqual(len(self.requests), 1)
+                    request = self.requests[0]
+                    self.assertEqual(json.loads(request.content)["tier"], plan)
+                    self.assertEqual(request.headers.get("X-API-Key"), key or None)
+                    self.assertEqual(result["mode"], "authenticated" if key else "email_sent")
+
+    def test_legacy_omission_is_documented_separately_from_empty_input(self):
+        self.server.parlayapi_checkout_link("owner@example.test")
+        self.assertEqual(json.loads(self.requests[0].content)["tier"], "pro")
+        self.assertIn("defaults to pro", self.server.parlayapi_checkout_link.__doc__)
+
     def test_environment_alias_still_supplies_optional_key(self):
         self.server = load_server({"PARLAY_API_KEY": " test-owner-key "})
         result = self.server.parlayapi_checkout_link("owner@example.test")

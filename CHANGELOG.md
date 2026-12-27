@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Python checkout tool stops before making a request if the specified tier is blank or unknown. Omitting the argument still defaults to Pro for compatibility. Pass the chosen tier explicitly.
 - A refused call now says why: the API's error code, message and next step (for example out of credits with the reset date, unknown sport key, rejected key or rate limit). Before, MCP SDK 2.x showed only "Error executing tool ...". The hosted server at parlay-api.com/mcp/http already did this.
 - `parlayapi_signup` for an email that already has an account answers `account_exists` instead of failing.
 - `parlayapi_book_coverage` returns the summary, book totals and up to 25 rows (failing and warning first), with `sport_key`, `bookmaker` and `limit` filters. The full table was about 580,000 characters on December 24, 2026.

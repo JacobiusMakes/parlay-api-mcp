@@ -256,11 +256,22 @@ def parlayapi_signup(
 def parlayapi_checkout_link(email: str, tier: str = "pro") -> dict[str, Any]:
     """Request an owner-authenticated checkout URL or an email-link flow.
 
+    Ask the user to choose a paid tier and authorize the request first.
+    Pass starter, pro, business, enterprise or scale explicitly. For compatibility,
+    omitting tier defaults to pro. Never infer consent from that default.
     A configured key is forwarded for the backend to verify account ownership.
     With no matching key, the backend returns an email-flow acknowledgement
     rather than a checkout URL. That response does not confirm email delivery.
     Use parlayapi_get_pricing for current tiers and prices.
     """
+    # The backend can default an empty string to Pro. Stop before either
+    # the authenticated checkout or the email path sees an invalid choice.
+    tier = tier.strip().lower() if isinstance(tier, str) else ""
+    if tier not in ("starter", "pro", "business", "enterprise", "scale"):
+        raise _ToolError(
+            "No checkout request sent. Use parlayapi_get_pricing and ask the "
+            "user to choose a paid tier. Free signup needs no checkout."
+        )
     with _client(needs_key=False, optional_key=True) as c:
         r = c.post("/v1/agent/checkout-link", json={"email": email, "tier": tier})
         r.raise_for_status()
