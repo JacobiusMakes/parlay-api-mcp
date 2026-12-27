@@ -43,10 +43,10 @@ from typing import Any
 import httpx
 
 if __package__:
-    from .lines import best_at_point
+    from .lines import best_at_point, best_moneyline
     from .props_page import page_info
 else:
-    from lines import best_at_point
+    from lines import best_at_point, best_moneyline
     from props_page import page_info
 
 try:  # mcp SDK >= 2.0 renamed FastMCP to MCPServer and moved it
@@ -529,7 +529,9 @@ def parlayapi_best_line(
     Useful for line-shopping bots. Returns one row per game / market /
     side with the bookmaker offering the best price. For spreads and totals,
     best_per_outcome covers one line. Check other_points for alternatives
-    and match the exact point before quoting a specific bet.
+    and match the exact point before quoting a specific bet. For h2h,
+    last_update is the book timestamp. Use market_last_update for the
+    winning market when present. The ranking does not filter by age.
 
     Args:
         sport_key: e.g. "basketball_nba"
@@ -547,7 +549,9 @@ def parlayapi_best_line(
     best: list[dict[str, Any]] = []
     for ev in events:
         alternatives = []
-        if market in ("spreads", "totals"):
+        if market == "h2h":
+            rows = best_moneyline(ev)
+        elif market in ("spreads", "totals"):
             rows, alternatives = best_at_point(ev, market)
         else:
             market_best: dict[str, dict[str, Any]] = {}

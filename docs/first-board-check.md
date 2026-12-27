@@ -59,6 +59,94 @@ The Comets have a quoted price at each book. Book B's quote is one minute older.
 
 For a project that already has a specific odds row, the [evaluation lab](https://parlay-api.com/tools/evaluation-lab) lets you check the fields that matter to your application.
 
+## How old is the best moneyline?
+
+At noon, both sportsbooks show a noon update. Book B offers the Owls
+at 2.20. Its moneyline timestamp is **11:51**. Book A offers 2.10 with
+an **11:59** timestamp. If your project requires market timestamps within
+two minutes of noon, which price passes?
+
+Run this fictional game from the repository root with Python 3.10+.
+It uses the standard library and makes no requests.
+
+```python
+from parlayapi_mcp.lines import best_moneyline
+
+def book(key, minute, home, away):
+    return {
+        "key": key, "last_update": "2026-01-01T12:00:00Z",
+        "markets": [{
+            "key": "h2h", "last_update": f"2026-01-01T11:{minute}:00Z",
+            "outcomes": [{"name": "Owls", "price": home},
+                         {"name": "Comets", "price": away}],
+        }],
+    }
+
+game = {"home_team": "Owls", "away_team": "Comets",
+        "bookmakers": [book("A", 59, 2.10, 1.90), book("B", 51, 2.20, 1.80)]}
+for quote in best_moneyline(game):
+    print(quote["name"], quote["price"], quote["bookmaker"],
+          quote.get("market_last_update", "unknown"))
+```
+
+The highest Owls price comes from B, **nine minutes** behind the check.
+Only A's Owls quote passes your two-minute rule. The helper ranks prices
+without an age filter. To find the best eligible price, filter the original
+markets **before** ranking. Once you have just the winner, you can't recover
+the runner-up from it. Continue in the same Python session to apply
+the cutoff to the original game.
+
+```python
+from datetime import datetime, timedelta, timezone
+
+at = datetime(2026, 1, 1, 12, tzinfo=timezone.utc)
+
+def recent(market):
+    stamp = market.get("last_update")
+    if not isinstance(stamp, str):
+        return False
+    try:
+        if stamp.endswith("Z"):
+            stamp = stamp[:-1] + "+00:00"
+        seen = datetime.fromisoformat(stamp)
+        age = at - seen
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return timedelta(0) <= age <= timedelta(minutes=2)
+
+eligible = [dict(b, markets=[m for m in b["markets"] if recent(m)])
+            for b in game["bookmakers"]]
+for quote in best_moneyline(dict(game, bookmakers=eligible)):
+    print(quote["name"], quote["price"], quote["bookmaker"])
+```
+
+This time A wins both comparisons, with 2.10 for the Owls and 1.90
+for the Comets. A missing timestamp can't pass the filter.
+
+In this checkout, `parlayapi_best_line` for `h2h` keeps the sportsbook's
+`last_update` and adds the winning market's `market_last_update` when supplied.
+If the latter is missing or invalid, the market age is unknown. These times
+alone can't establish when the price changed or whether it is still available.
+The example uses the repository source. Don't assume the hosted tool or an
+installed package has the extra field.
+
+### Does a second tool call cost anything?
+
+For one US NBA moneyline board, both `parlayapi_get_odds` and
+`parlayapi_best_line` make their own odds request in this checkout.
+Every five minutes for four hours on 18 nights gives 864 checks,
+stopping before the end of each window. At one credit per request:
+
+- **864 credits** for one call per check. Fetch the board once with
+  `parlayapi_get_odds`, then rank each event locally with the helper above.
+  [Free has 1,000 credits a month](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_moneyline_clock&utm_content=single_board).
+- **1,728 credits** if two independent workflows each make a call every
+  check. [Starter has 20,000 credits for $5 monthly](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_moneyline_clock&utm_content=two_calls).
+  Two responses can capture different prices.
+
+Include other requests and retries in your budget. [Check current plans](https://parlay-api.com/pricing)
+or [review an existing account](https://parlay-api.com/dashboard/billing).
+
 ## Compare prices at the same line
 
 The final score is 28–23. Over 50.5 wins and Over 51.5 loses. If your assistant

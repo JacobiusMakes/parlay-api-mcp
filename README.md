@@ -277,7 +277,7 @@ or account responses in public issues.
 | `parlayapi_list_sports` | key | All available sport keys |
 | `parlayapi_get_odds` | key | Game-level odds (h2h, spreads, totals) for a sport |
 | `parlayapi_get_props` | key | Player prop odds for a sport |
-| `parlayapi_best_line` | key | Best price per outcome across bookmakers. This checkout separates alternate totals and spreads in `other_points`. |
+| `parlayapi_best_line` | key | Best price per outcome across bookmakers. [Check the winning moneyline timestamp](docs/first-board-check.md#how-old-is-the-best-moneyline). This checkout separates alternate totals and spreads in `other_points`. |
 | `parlayapi_verdict` | key | One-call "should I bet this?": fair price vs market, best book you can bet at, plain-English BET/PASS call |
 | `parlayapi_set_bettable_books` | key | Remember the user's region/books so verdicts skip books they can't use |
 | `parlayapi_parlay_verdict` | key | Grade a multi-leg parlay: combined fair price, best book to place it, EV, weakest leg, correlation warnings, payout |
