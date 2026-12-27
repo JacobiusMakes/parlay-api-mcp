@@ -8,6 +8,8 @@ An MCP server that lets Claude Code, Cursor, VS Code and other MCP clients read 
 
 **Would your assistant switch bets?** A 28–23 game settles Over 50.5 and Over 51.5 differently. [Run the offline comparison and price a five-Sunday monitor](docs/first-board-check.md#compare-prices-at-the-same-line). The fix is in this checkout. The 0.3.8 package can mix lines.
 
+**[Did my assistant pick the right plan?](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/choose-a-plan.md#check-the-plan-before-asking-for-a-link)** The Python checkout tool defaults to Pro when the plan is omitted. Compare 18 and 19 NBA nights with a pricing-only prompt before asking for a link.
+
 ## Claude Code
 
 **Check the connection before getting a key.** In a project where you haven’t already configured `parlayapi`, add the hosted server for this project only.
@@ -268,7 +270,7 @@ or account responses in public issues.
 | Tool | Auth | Purpose |
 |---|---|---|
 | `parlayapi_signup` | none | Begin account signup with the user’s authorization and follow the response |
-| `parlayapi_checkout_link` | none | Request an owner-authenticated checkout link or begin the email handoff |
+| `parlayapi_checkout_link` | none | Specify the chosen paid tier for checkout or the email handoff. Omitting it defaults to Pro |
 | `parlayapi_magic_link` | none | Email a passwordless login link |
 | `parlayapi_get_pricing` | none | Current public pricing and credit tiers |
 | `parlayapi_live_sports` | none | Sport keys and event counts on the public board |
