@@ -133,6 +133,8 @@ Already using sportsdata-mcp? [Try the ParlayAPI provider](docs/sportsdata-provi
 
 What if the three readers only share part of the night? [Try 206 versus 207 shared checks](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/agent-budget.md#when-only-some-checks-are-shared). One extra shared minute each night brings the same NBA schedule under 20,000 credits.
 
+Adding player points to that NBA board? [See how many props pages fit](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/agent-budget.md#how-many-player-props-pages-fit) before scheduling the alert.
+
 ## Install in Claude Desktop
 
 Open the [latest desktop release](https://github.com/JacobiusMakes/parlay-api-mcp/releases/latest)

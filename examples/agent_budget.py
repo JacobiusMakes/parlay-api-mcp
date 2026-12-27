@@ -1,14 +1,16 @@
-"""Plan one repeated odds request for a private MCP workflow. No network I/O."""
+"""Budget scheduled game odds and optional player props pages offline. No network I/O."""
 
 import argparse
 import json
 
 SPORTS = {"nba": "basketball_nba", "nfl": "americanfootball_nfl", "nhl": "icehockey_nhl"}
 MARKETS = ("h2h", "spreads", "totals")
+PROPS_PAGE_CREDITS = 3
 CALCULATOR = "https://jacobiusmakes.github.io/parlayapi-collections/odds-api-cost/"
 
 
-def plan(league, markets, minutes, hours, days, readers, budget, *, shared_checks=None):
+def plan(league, markets, minutes, hours, days, readers, budget, *,
+         shared_checks=None, props_pages=0):
     """Budget one private workflow, with the same sharing pattern each active day."""
     if league not in SPORTS:
         raise ValueError("Choose nba, nfl or nhl")
@@ -24,13 +26,18 @@ def plan(league, markets, minutes, hours, days, readers, budget, *, shared_check
     if readers < 1 or budget < 0:
         raise ValueError("Use at least one reader and a nonnegative credit budget")
 
+    if type(props_pages) is not int or props_pages < 0:
+        raise ValueError("Use a nonnegative whole number for total props pages")
+
     daily = hours * (60 // minutes)
     if shared_checks is not None and (type(shared_checks) is not int or not 0 <= shared_checks <= daily):
         raise ValueError(f"Use 0 to {daily} shared checks per active day")
 
     def usage(shared):
         calls = days * (shared + (daily - shared) * readers)
-        credits = calls * len(ordered)
+        # Props are already a period total across readers, independent of odds sharing.
+        credits = calls * len(ordered) + props_pages * PROPS_PAGE_CREDITS
+        calls += props_pages
         return {"calls": calls, "credits": credits, "remaining": budget - credits}
 
     separate, shared = usage(0), usage(daily)
@@ -76,6 +83,9 @@ def main(argv=None):
     p.add_argument("--shared-checks", type=int,
                    help="Checks per active day where all readers reuse one response. "
                         "At every other check each reader calls separately.")
+    p.add_argument("--props-pages", type=int, default=0,
+                   help="Total billable props pages across all readers for the entire "
+                        "period, including first pages. Each page costs 3 credits.")
     args = p.parse_args(argv)
     try:
         result = plan(**vars(args))
@@ -83,6 +93,9 @@ def main(argv=None):
         p.error(str(exc))
     print("Example MCP tool arguments (no request sent)")
     print(json.dumps(result["example"]))
+    if args.props_pages:
+        print(f"All totals include {args.props_pages:,} props pages "
+              f"({args.props_pages * PROPS_PAGE_CREDITS:,} credits). Only game odds sharing varies.")
     for key in ("separate", "shared", "mixed"):
         row = result[key]
         if row is None:
@@ -91,6 +104,8 @@ def main(argv=None):
         label = "left" if balance >= 0 else "over budget"
         print(f"{key.title()}: {row['calls']:,} calls, {row['credits']:,} credits, "
               f"{abs(balance):,} {label}")
+        if args.props_pages and balance >= 0:
+            print(f"  Room for {balance // PROPS_PAGE_CREDITS:,} more props pages at this budget.")
     if result["mixed"] is None:
         print(f"Duplicate credits avoided if shared: {result['duplicate_credits']:,}")
     else:
@@ -104,9 +119,12 @@ def main(argv=None):
     else:
         print(f"To fit the budget, share at least {minimum} of {result['checks_per_day']} "
               "checks each active day.")
+    section = ("how-many-player-props-pages-fit" if args.props_pages
+               else "when-only-some-checks-are-shared")
     print("Worked example: https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/"
-          "docs/agent-budget.md#when-only-some-checks-are-shared")
-    print("Calculator for the fully shared schedule only:", result["shared_schedule"])
+          f"docs/agent-budget.md#{section}")
+    print("Calculator for the fully shared game odds schedule (excludes props):",
+          result["shared_schedule"])
 
 
 if __name__ == "__main__":
