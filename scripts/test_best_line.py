@@ -96,6 +96,56 @@ class LineTests(unittest.TestCase):
             dict(name="Owls", price=1.9, point=None, bookmaker="b",
                  last_update="2026-01-01T12:00:00Z")])
 
+    def test_moneyline_tracks_the_market_clock_of_the_winner(self):
+        a = book("a", ("Owls", None, 2.1), ("Comets", None, 1.9), market="h2h")
+        b = book("b", ("Owls", None, 2.2), ("Comets", None, 1.8), market="h2h")
+        a["markets"][0]["last_update"] = "2026-01-01T11:59:00Z"
+        b["markets"][0]["last_update"] = "2026-01-01T11:51:00Z"
+        event, = self.compare(a, b, market="h2h")
+        rows = {row["name"]: row for row in event["best_per_outcome"]}
+        self.assertEqual(rows["Owls"]["market_last_update"], "2026-01-01T11:51:00Z")
+        self.assertEqual(rows["Comets"]["market_last_update"], "2026-01-01T11:59:00Z")
+        self.assertEqual(rows["Owls"]["last_update"], "2026-01-01T12:00:00Z")
+
+    def test_moneyline_compares_numbers_and_keeps_draw(self):
+        event, = self.compare(
+            book("a", ("Owls", None, "9.5"), ("Draw", None, 3.1), market="h2h"),
+            book("b", (" owls ", None, "10.5"), ("Draw", None, "3"), market="h2h"),
+            market="h2h")
+        self.assertEqual([(r["name"], r["price"], r["bookmaker"])
+                          for r in event["best_per_outcome"]],
+                         [("Owls", 10.5, "b"), ("Draw", 3.1, "a")])
+
+    def test_moneyline_skips_bad_rows_and_unidentified_books(self):
+        broken = book("a", ("", None, 10), ("Owls", None, True),
+                      ("Owls", None, 1), ("Comets", None, "Infinity"),
+                      ("Owls", None, None), ("Comets", None, -135),
+                      ("Owls", None, "NaN"), ("Owls", -3, 2), market="h2h")
+        broken["markets"].append(None)
+        broken["markets"][0]["outcomes"].insert(0, None)
+        self.assertEqual(self.compare(None, broken,
+                         book("  ", ("Owls", None, 3), market="h2h"), market="h2h"), [])
+
+    def test_moneyline_reader_example(self):
+        guide = (ROOT / "docs/first-board-check.md").read_text()
+        section = guide.split("## How old is the best moneyline?\n", 1)[1]
+        blocks = section.split("## Compare prices at the same line", 1)[0].split("```python\n")
+        self.assertEqual(len(blocks), 3)
+        demo = {}
+        output = StringIO()
+        with redirect_stdout(output):
+            for block in blocks[1:]:
+                exec(block.split("```", 1)[0], demo)
+        self.assertEqual(output.getvalue().splitlines(),
+                         ["Owls 2.2 B 2026-01-01T11:51:00Z",
+                          "Comets 1.9 A 2026-01-01T11:59:00Z",
+                          "Owls 2.1 A", "Comets 1.9 A"])
+        recent = demo["recent"]
+        self.assertTrue(recent({"last_update": "2026-01-01T06:58:00-05:00"}))
+        for stamp in (None, "bad", "2026-01-01T11:59:00",
+                      "2026-01-01T12:00:01Z", "2026-01-01T11:57:59Z"):
+            self.assertFalse(recent({"last_update": stamp}))
+
     def test_reader_example(self):
         guide = (ROOT / "docs/first-board-check.md").read_text()
         section = guide.split("## Compare prices at the same line\n", 1)[1]

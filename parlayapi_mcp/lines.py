@@ -1,4 +1,4 @@
-"""Compare decimal prices for a single game's full-game spread or total."""
+"""Compare decimal prices for a single game's full-game moneyline, spread or total."""
 from math import isfinite
 
 
@@ -14,6 +14,46 @@ def _number(value):
 
 def _label(value):
     return value.strip().casefold() if isinstance(value, str) else ""
+
+
+def _rows(value):
+    if isinstance(value, list):
+        for item in value:
+            if isinstance(item, dict):
+                yield item
+
+
+def best_moneyline(event: dict) -> list[dict]:
+    """Rank named decimal moneylines and keep the winner's own two clocks."""
+    home, away = event.get("home_team"), event.get("away_team")
+    names = {_label(name): name for name in (home, away, "Draw")}
+    if "" in names or len(names) != 3:
+        return []
+
+    winners = {}
+    for book in _rows(event.get("bookmakers")):
+        if not _label(book.get("key")):
+            continue
+        for market in _rows(book.get("markets")):
+            if market.get("key") != "h2h":
+                continue
+            for row in _rows(market.get("outcomes")):
+                side = _label(row.get("name"))
+                price = _number(row.get("price"))
+                if side not in names or price is None or price <= 1:
+                    continue
+                if row.get("point") is not None:
+                    continue
+                if side in winners and price <= winners[side]["price"]:
+                    continue
+                # Keep last_update at book scope for existing consumers.
+                winner = dict(name=names[side], price=price, point=None,
+                              bookmaker=book["key"], last_update=book.get("last_update"))
+                clock = market.get("last_update")
+                if isinstance(clock, str) and clock.strip():
+                    winner["market_last_update"] = clock
+                winners[side] = winner
+    return list(winners.values())
 
 
 def best_at_point(event: dict, market: str) -> tuple[list[dict], list[dict]]:
