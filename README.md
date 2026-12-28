@@ -6,6 +6,8 @@ An MCP server that lets Claude Code, Cursor, VS Code and other MCP clients read 
 
 **Price:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)). A moneyline call for one region costs 1 credit, a player props call 3, an arbitrage scan 10.
 
+[Cuotas de LaLiga en español](docs/cuotas-laliga.md) · ¿Por qué la demo devuelve un error 400 si la liga está en el catálogo? Prueba el cálculo 1X2 sin clave y prepara una consulta para tu asistente.
+
 **Would your assistant switch bets?** A 28–23 game settles Over 50.5 and Over 51.5 differently. [Run the offline comparison and price a five-Sunday monitor](docs/first-board-check.md#compare-prices-at-the-same-line). The fix is in this checkout. The 0.3.8 package can mix lines.
 
 **[Did my assistant pick the right plan?](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/choose-a-plan.md#check-the-plan-before-asking-for-a-link)** The Python checkout tool defaults to Pro when the plan is omitted. Compare 18 and 19 NBA nights with a pricing-only prompt before asking for a link.
