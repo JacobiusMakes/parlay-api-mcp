@@ -32,7 +32,7 @@ A dashboard that checks one NHL moneyline board across one region every five min
 
 [Start with Free for 720 or 960 credits](https://parlay-api.com/signup?utm_source=github&utm_medium=assistant_guide&utm_campaign=nhl_local_ca&utm_content=free) · [Choose monthly Starter for 1,440](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=assistant_guide&utm_campaign=nhl_local_ca&utm_content=starter) · [Current plans](https://parlay-api.com/pricing?utm_source=github&utm_medium=assistant_guide&utm_campaign=nhl_local_ca&utm_content=pricing)
 
-## Quels matchs de la LNH ce soir ?
+## Quels matchs de la LNH ce soir?
 
 À Montréal, le match des Kings contre les Canucks était prévu le **28 décembre à 21 h 40**. Dans les données, il portait la date du **29 décembre à 2 h 40 UTC**. En filtrant d’abord sur le 28 en UTC, on perd ce match et trois autres.
 
