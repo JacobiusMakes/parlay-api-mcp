@@ -35,6 +35,8 @@ Say you’re checking US NBA odds once a minute for two hours on eight nights a 
 
 Budget one credit per market for one region, one odds call per check. Extra calls, pages and retries can use more. The example assumes no other usage. [Edit your schedule](https://parlay-api.com/cost) or [check your existing balance](https://parlay-api.com/dashboard/billing).
 
+[Did those 80 extra pages take you over Free?](docs/odds-page-cost.md) Run the offline Python check on 1,040 hosted tool calls. Includes [LNH en français](docs/odds-page-cost.md#lnh) and [LaLiga en español](docs/odds-page-cost.md#laliga).
+
 ### Connect a key privately
 
 For hosted odds and props, Claude Code must send a Bearer header. Set `PARLAY_API_KEY` privately in the environment that starts Claude Code. Keep the key out of commands, prompts and project files.
