@@ -106,6 +106,10 @@ The answers are shortened from real responses read on December 23, 2026 between 
 
 [40 points on an Over 40 line](docs/nba-player-points.md) · [O que acontece se o jogador fizer exatamente 40 pontos?](docs/pontos-nba.md)
 
+[Which NHL games are on tonight?](docs/nhl-canada.md) · [Quels matchs de la LNH ce soir ?](docs/nhl-canada.md#quels-matchs-de-la-lnh-ce-soir)
+
+A UTC date filter drops four of five games in this sample. Check the new Vancouver time offset and compare the cost of running a dashboard in two cities.
+
 Name the sport, bookmakers and player in your question. Unfiltered odds and props responses can be too large for an assistant to read.
 
 ## What it does not have
