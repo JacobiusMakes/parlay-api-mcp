@@ -52,6 +52,8 @@ La région choisit les sources de cotes. Le fuseau horaire détermine les matchs
 
 Pour un seul marché et une seule région, une requête toutes les cinq minutes de 18 h à 22 h, sans inclure 22 h, revient à **960 crédits** sur 20 soirs. Pour suivre Montréal et Vancouver, on peut partager les requêtes identiques pendant les deux heures communes en décembre 2026. Les six heures de suivi coûtent alors **1 440 crédits**. En passant à dix minutes entre les relevés, on descend à **720 crédits**. Prévoyez une marge pour les pages supplémentaires, les nouvelles tentatives et vos autres requêtes.
 
+[Combien de crédits coûtent les pages suivantes ?](odds-page-cost.md#lnh) Vérifiez le total avant de choisir votre forfait.
+
 [Choisir Free pour 720 ou 960 crédits](https://parlay-api.com/signup?utm_source=github&utm_medium=assistant_guide&utm_campaign=lnh_locale_ca&utm_content=free) · [Choisir Starter au mois pour 1 440 crédits](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=assistant_guide&utm_campaign=lnh_locale_ca&utm_content=starter) · [Tarifs en vigueur](https://parlay-api.com/pricing?utm_source=github&utm_medium=assistant_guide&utm_campaign=lnh_locale_ca&utm_content=pricing)
 
 ## Python
