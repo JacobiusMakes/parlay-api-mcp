@@ -6,6 +6,10 @@ To check another league, [find its sport key](https://jacobiusmakes.github.io/pa
 
 [Cuotas de LaLiga en español](cuotas-laliga.md) · ¿Por qué la demo devuelve un error 400 si la liga está en el catálogo? Prueba el cálculo 1X2 sin clave y prepara una consulta para tu asistente.
 
+[Which NHL games are on tonight?](nhl-canada.md) · [Quels matchs de la LNH ce soir ?](nhl-canada.md#quels-matchs-de-la-lnh-ce-soir)
+
+A UTC date filter drops four of five games in this sample. Check the new Vancouver time offset and compare the cost of running a dashboard in two cities.
+
 Already have the event count? [Turn one NBA odds response into bookmaker rows](#nba-moneyline-rows) and see the monthly cost of checking every five minutes.
 
 Comparing spreads or totals? [See how one point can change the result](#compare-prices-at-the-same-line) with a small offline example.
