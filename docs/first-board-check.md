@@ -10,6 +10,8 @@ Already have the event count? [Turn one NBA odds response into bookmaker rows](#
 
 Comparing spreads or totals? [See how one point can change the result](#compare-prices-at-the-same-line) with a small offline example.
 
+[40 points on an Over 40 line](nba-player-points.md) · [O que acontece se o jogador fizer exatamente 40 pontos?](pontos-nba.md)
+
 Checking player lines? [Replay a partial NBA props response](#did-my-assistant-see-every-player-prop) and calculate the cost of a second page.
 
 ## Run the example

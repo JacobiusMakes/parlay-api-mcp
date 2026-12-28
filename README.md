@@ -104,6 +104,8 @@ The answers are shortened from real responses read on December 23, 2026 between 
 **5. What do the plans cost?** (no key needed)
 > Free $0 for 1,000 credits a month, Starter $5 for 20,000, Pro $20 for 100,000, Business $40 for 1,000,000.
 
+[40 points on an Over 40 line](docs/nba-player-points.md) · [O que acontece se o jogador fizer exatamente 40 pontos?](docs/pontos-nba.md)
+
 Name the sport, bookmakers and player in your question. Unfiltered odds and props responses can be too large for an assistant to read.
 
 ## What it does not have
