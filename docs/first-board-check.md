@@ -250,6 +250,8 @@ For 15 checks per night on 20 nights, here's what fits if each page costs three 
 
 Already have a key? [Check billing and usage](https://parlay-api.com/dashboard/billing). Count event lookups, other requests and retries separately in [the calculator](https://parlay-api.com/cost).
 
+[Why did my props check stop with one credit left?](remaining-credits.md) Read the per-sport totals locally and budget for complete refreshes before restarting.
+
 ## NBA moneyline rows
 
 Suppose your assistant says three books have a price on the home team.

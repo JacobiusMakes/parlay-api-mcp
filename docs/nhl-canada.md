@@ -56,6 +56,8 @@ Pour un seul marché et une seule région, une requête toutes les cinq minutes 
 
 [Choisir Free pour 720 ou 960 crédits](https://parlay-api.com/signup?utm_source=github&utm_medium=assistant_guide&utm_campaign=lnh_locale_ca&utm_content=free) · [Choisir Starter au mois pour 1 440 crédits](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=assistant_guide&utm_campaign=lnh_locale_ca&utm_content=starter) · [Tarifs en vigueur](https://parlay-api.com/pricing?utm_source=github&utm_medium=assistant_guide&utm_campaign=lnh_locale_ca&utm_content=pricing)
 
+[Combien de soirs de hockey reste-t-il avec 100 crédits ?](remaining-credits.md#québec) Vérifiez le solde avant de relancer le suivi.
+
 ## Python
 
 Python 3.9+ with IANA time zone data 2026b or newer. Run offline using the five saved starts. The first two lines of output should show 4 and 1 games.

@@ -55,3 +55,5 @@ Supón que tu aplicación consulta una liga durante seis horas cada sábado y do
 Son tres resultados dentro del mismo mercado. Si además sigues la Premier con otra petición igual, el consumo a cinco minutos sube a **1.152 créditos**. Suma las peticiones adicionales y los reintentos facturables. [Consulta las tarifas](https://parlay-api.com/pricing) o pide al asistente que llame una vez a `parlayapi_get_pricing` sin argumentos para comprobar los precios en dólares y los créditos de cada plan.
 
 [¿Cuánto cuesta pedir una segunda página de LaLiga?](odds-page-cost.md#laliga) Repite el cálculo con las lecturas que te han cobrado.
+
+[¿Cuántas consultas puedo hacer con mi saldo actual?](remaining-credits.md#españa) Calcula el coste antes de volver a consultar LaLiga.
