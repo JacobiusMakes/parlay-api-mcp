@@ -10,7 +10,7 @@ To check another league, [find its sport key](https://jacobiusmakes.github.io/pa
 
 A UTC date filter drops four of five games in this sample. Check the new Vancouver time offset and compare the cost of running a dashboard in two cities.
 
-Already have the event count? [Turn one NBA odds response into bookmaker rows](#nba-moneyline-rows) and see the monthly cost of checking every five minutes.
+Already have the event count? [Turn one NBA odds response into bookmaker rows](#nba-moneyline-rows) and see the monthly cost of checking every five minutes. If you pass a list of sportsbooks, [price it before connecting your key](#what-does-the-eleventh-book-cost).
 
 Comparing spreads or totals? [See how one point can change the result](#compare-prices-at-the-same-line) with a small offline example.
 
@@ -378,7 +378,93 @@ python -I nba_rows.py --account
 
 This starts a separate local MCP session and requests US NBA pregame
 moneylines once. Budget one credit for this request, even if the board is
-empty. The number of returned books doesn't multiply the charge.
+empty. This example asks for one region. The number of books in the response doesn't multiply the charge. Naming specific books changes the calculation below.
 A missing market timestamp stays null. Check the original response for
 suspensions and quote age before comparing. These rows cannot establish
 that prices were available simultaneously.
+
+## What does the eleventh book cost?
+
+You ask for NBA moneylines in the US and get 11 books back. That can cost **one credit**. Ask for those same 11 books by name and the estimate jumps to **two credits**, even if only eight return prices.
+
+On `GET /v1/sports/basketball_nba/odds`, supplying `bookmakers` replaces the region filter. Each group of up to ten requested names counts once per billable market. If one region already covers your shortlist, ask for that region and filter the response locally. Check the actual games for missing books first.
+
+### Which schedule fits?
+
+Suppose ten books power your scoreboard and you use the eleventh to check a particular price. Over 30 days of eight-hour shifts, you have 14,400 minutes to cover.
+
+| NBA moneyline schedule | Monthly credits | Smallest plan by credits |
+| --- | ---: | --- |
+| All 11 by name every 30 minutes | 960 | [Free · 1,000 credits](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_budget&utm_content=eleven_30m) |
+| One US region every minute | 14,400 | [Starter · $5/month](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_budget&utm_content=region_1m) |
+| Ten by name every minute, eleventh separately every five | 17,280 | [Starter · $5/month](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_budget&utm_content=split_5m) |
+| All 11 by name every minute | 28,800 | [Pro · $20/month](https://parlay-api.com/signup?tier=pro&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_budget&utm_content=eleven_1m) |
+
+At 14,400 checks, asking for the eleventh book separately every fifth minute adds 2,880 calls. The split schedule leaves 2,720 of Starter’s 20,000 credits. **Keep the slower quote out of same-minute comparisons.** If you need all eleven in one response each minute, check whether the regional request is enough first. Pro’s 100,000 credits also cover adding spreads to the eleven-name request at 57,600 credits a month.
+
+These are ceilings for the listed schedule alone, assuming every check is billable at the preview rate, one request per check for each group. Count retries, extra pages and other usage separately. [Adjust the schedule](https://parlay-api.com/cost) or [check current prices in USD](https://parlay-api.com/pricing).
+
+### Preview five alternatives in one call
+
+Run this in Python 3.8 or newer. It sends one public, zero-credit request to the cost preview. No key, odds calls or polling. Edit the names to match your project, keeping ten in the first group and one in the second. A quote describes the cost of the request. It cannot confirm coverage.
+
+```python
+import json
+from urllib.request import Request, urlopen
+
+books = "draftkings,fanduel,betmgm,caesars,betrivers,bovada,bet365,fanatics,hardrock,ballybet,parx".split(",")
+path = "/v1/sports/basketball_nba/odds"
+minutes = 8 * 60 * 30
+cases = [
+    ("US region", [], "h2h"),
+    ("First ten", books[:10], "h2h"),
+    ("All eleven", books, "h2h"),
+    ("Eleventh alone", books[10:], "h2h"),
+    ("Eleven with spreads", books, "h2h,spreads"),
+]
+batch = []
+for label, names, markets in cases:
+    query = {"regions": "us", "markets": markets}
+    if names:
+        query["bookmakers"] = ",".join(names)
+    batch.append({"method": "GET", "path": path, "query": query})
+
+preview = Request("https://parlay-api.com/v1/meta/batch-quote",
+                  data=json.dumps({"requests": batch}).encode(),
+                  headers={"Content-Type": "application/json"})
+with urlopen(preview, timeout=15) as response:
+    result = json.load(response)
+
+rows = result["per_request"]
+if result["errors"] or len(rows) != len(cases):
+    raise SystemExit("Incomplete preview. Check the request list.")
+rates = {}
+for i, row in enumerate(rows):
+    cost = row["estimated_credits"]
+    if (row["index"] != i or row["path"] != path or row["method"] != "GET"
+            or type(cost) is not int or cost <= 0):
+        raise SystemExit("Check the quote before budgeting.")
+    rates[cases[i][0]] = cost
+for label, rate in rates.items():
+    print(label, rate, "per check,", f"{minutes * rate:,}", "per month at one per minute")
+split = minutes * rates["First ten"] + (minutes // 5) * rates["Eleventh alone"]
+print("First ten every minute plus the eleventh every five minutes", f"{split:,}")
+```
+
+On December 29, 2026 the preview returned **1, 1, 2, 1 and 4 credits** in that order. The batch total adds all five alternatives together. Use the individual estimates for your schedule.
+
+The same filters apply to the local Python `parlayapi_get_odds` tool, which passes them to the sport odds route. A hosted assistant can make extra calls to read more pages. [Check what it charged](odds-page-cost.md). For event-specific odds, historical data or props, preview the exact route separately.
+
+### Canada
+
+For [NHL moneylines](https://parlay-api.com/tools/nhl-odds-canada?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_nhl_ca&utm_content=league_example), change the path to `/v1/sports/icehockey_nhl/odds`. Compare one region with two by changing `us` to `us,ca` and reading the first result. The four named lists override the region setting.
+
+Pour [les cotes de la LNH](https://parlay-api.com/tools/cotes-lnh?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_lnh_ca&utm_content=league_example), remplacez le chemin par `/v1/sports/icehockey_nhl/odds`. Passez de `us` à `us,ca` et comparez le premier résultat. Pour les quatre autres, la liste des bookmakers remplace les régions.
+
+### España
+
+Para LaLiga, sigue el [ejemplo de 1X2 con la Premier League](https://parlay-api.com/tools/cuotas-futbol-1x2?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_laliga_es&utm_content=league_example). En el cálculo de créditos de arriba usa `/v1/sports/soccer_spain_la_liga/odds` y la región `eu`. Mira el primer resultado. Local, empate y visitante forman un solo mercado `h2h`. Comprueba que el partido tenga las tres cuotas antes de compararlas.
+
+### Brasil
+
+Para o Brasileirão, siga o [exemplo de 1X2 com a Premier League](https://parlay-api.com/tools/odds-futebol-1x2?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_book_brasileirao_br&utm_content=league_example). Na estimativa de créditos acima, use `/v1/sports/soccer_brazil_campeonato/odds` e a região `br`. Veja o primeiro resultado. Vitória do mandante, empate e vitória do visitante fazem parte de um único mercado `h2h`. Confira se as três cotações aparecem para o jogo.
