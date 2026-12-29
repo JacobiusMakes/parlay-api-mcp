@@ -53,6 +53,8 @@ assert profit(41, 40, None) is None
 
 Use the actual settlement rules for your book, including overtime and player eligibility. Leave an unresolved result ungraded. When saving another observation, keep the event, player, book, market, period, side, line, available selection ID and timestamp. A move from 40 to 40.5 belongs on a separate line.
 
+[Already low on credits?](remaining-credits.md) Check NBA props and game odds spending separately before requesting another page.
+
 ## Try one player points request
 
 [Open the NBA quickstart](https://parlay-api.com/player-props-api?utm_source=github&utm_medium=mcp_guide&utm_campaign=nba_points_mcp_en&utm_content=quickstart#quickstart) in another tab. Keep the key in your terminal. The first command checks coverage for zero credits. A positive row count still leaves the player, side and price to check. Run the second command once for one page (3 credits even if empty). Check the usage headers and stop. If the player is missing, report “absent from this page” and review the filters before spending more.

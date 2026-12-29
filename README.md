@@ -12,6 +12,8 @@ An MCP server that lets Claude Code, Cursor, VS Code and other MCP clients read 
 
 **[Did my assistant pick the right plan?](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/choose-a-plan.md#check-the-plan-before-asking-for-a-link)** The Python checkout tool defaults to Pro when the plan is omitted. Compare 18 and 19 NBA nights with a pricing-only prompt before asking for a link.
 
+**Only one credit left?** [Check which requests spent the balance](docs/remaining-credits.md) and how many complete NBA refreshes you can still run. Includes an offline example, [Brasil](docs/remaining-credits.md#brasil), [España](docs/remaining-credits.md#españa) and [Québec](docs/remaining-credits.md#québec).
+
 ## Claude Code
 
 **Check the connection before getting a key.** In a project where you haven’t already configured `parlayapi`, add the hosted server for this project only.
