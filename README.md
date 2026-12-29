@@ -4,7 +4,7 @@ mcp-name: io.github.JacobiusMakes/parlayapi
 
 An MCP server that lets Claude Code, Cursor, VS Code and other MCP clients read moneylines, spreads, totals and player props from about 30 sportsbooks, exchanges and fantasy apps (including DraftKings, FanDuel, PrizePicks and Underdog) through [ParlayAPI](https://parlay-api.com).
 
-**Price:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)). A moneyline call for one region costs 1 credit, a player props call 3, an arbitrage scan 10.
+**Price:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)). Budget 1 credit for a moneyline board in one region, 3 for a player props page and 10 for an arbitrage scan. [Naming an eleventh book can double the board cost. Check your list without a key.](docs/first-board-check.md#what-does-the-eleventh-book-cost)
 
 [Cuotas de LaLiga en español](docs/cuotas-laliga.md) · ¿Por qué la demo devuelve un error 400 si la liga está en el catálogo? Prueba el cálculo 1X2 sin clave y prepara una consulta para tu asistente.
 
