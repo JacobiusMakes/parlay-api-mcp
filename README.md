@@ -188,6 +188,8 @@ Then set your client's `command` to the full path of `.venv/bin/parlayapi-mcp`, 
 
 ## Configure your MCP client
 
+Zed, goose, OpenCode, Kilo Code or Devin Desktop: [set up the hosted connection](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/docs/editor-setup.md). Cline: [install steps](https://github.com/JacobiusMakes/parlay-api-mcp/blob/main/llms-install.md).
+
 ### Codex CLI
 
 [Check the NBA board in one Codex session](docs/first-board-check.md#check-the-nba-board-in-codex-cli). Connect over HTTPS with just the public sports-board tool enabled for ParlayAPI. The guide includes the command, a first request and a dated result.
