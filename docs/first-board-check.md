@@ -369,6 +369,9 @@ if sys.argv[1:] == ["--account"]:
     key = os.environ.get("PARLAYAPI_KEY", "").strip()
     if not key:
         raise SystemExit("Set PARLAYAPI_KEY privately before running.")
+    dashboard = os.environ.get("PARLAY_API_KEY", "").strip()
+    if dashboard and dashboard != key:
+        raise SystemExit("PARLAYAPI_KEY and PARLAY_API_KEY differ. Keep only the intended key.")
     events = asyncio.run(fetch(key))
 elif not sys.argv[1:]:
     sides = [{"name": "Comets", "price": 2.20}, {"name": "Owls", "price": 1.71}]
@@ -399,7 +402,12 @@ for row in table:
 Use a private terminal with Python 3.11 or later. [Get a key](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_price_rows&utm_content=first_key)
 if you need one. Set `PARLAYAPI_KEY` through your private environment
 manager, outside your code, command history and chat. This example requires
-that exact name and ignores the alternate key variable. Install the tested
+that exact name for a metered call. If `PARLAY_API_KEY` is also set to a
+different key, the example stops. Keep only the intended account active
+in this terminal. [Check the balance](remaining-credits.md#how-many-full-checks-can-i-still-run)
+in the same terminal before you run the odds request.
+
+Install the tested
 versions in a virtual environment, then run the last line once.
 
 ```sh
