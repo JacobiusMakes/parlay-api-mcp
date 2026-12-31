@@ -160,6 +160,43 @@ class CheckoutHandoffTests(unittest.TestCase):
             self.server._REQUEST_API_KEY.reset(token)
         self.assertEqual(self.server.current_api_key(), "test-environment-key")
 
+    def test_starter_from_each_cline_configuration(self):
+        import re
+
+        guide = (ROOT / "llms-install.md").read_text()
+        settings = re.findall(r"```json\n(.*?)\n```", guide, re.S)
+        self.assertEqual(len(settings), 2)
+        for index, raw in enumerate(settings):
+            entry = json.loads(raw)["mcpServers"]["parlayapi"]
+            self.assertEqual(entry["type"], "streamableHttp")
+            self.assertEqual(entry["url"], "https://parlay-api.com/mcp/http")
+            self.assertEqual(entry["autoApprove"], [])
+            headers = entry.get("headers", {})
+            expected = {"Authorization": "Bearer <your ParlayAPI key>"} if index else {}
+            self.assertEqual(headers, expected)
+            # Simulate the transport extracting the configured bearer token.
+            self.server.API_KEY = "test-owner-key" if headers else ""
+            result = self.server.parlayapi_checkout_link("owner@example.test", tier="starter")
+            self.assertEqual(len(self.requests), index + 1)
+            self.assertEqual(json.loads(self.requests[-1].content)["tier"], "starter")
+            if index:
+                self.assert_authenticated(result)
+            else:
+                self.assertEqual(result, {"mode": "email_sent"})
+                self.assertNotIn("checkout_url", result)
+
+    def test_install_guides_distinguish_checkout_outcomes(self):
+        for name in ("llms-install.md", "docs/editor-setup.md"):
+            with self.subTest(name=name):
+                doc = (ROOT / name).read_text()
+                for field in ("email_sent", "authenticated", "checkout_url",
+                              "https://parlay-api.com/upgrade", "parlayapi_get_pricing"):
+                    self.assertIn(field, doc)
+        tools = json.loads((ROOT / "lhm.plugin.json").read_text())["tools"]
+        checkout, = (tool for tool in tools if tool["name"] == "parlayapi_checkout_link")
+        self.assertEqual(checkout["inputSchema"]["properties"]["tier"]["default"], "pro")
+        self.assertIn("email_sent", checkout["description"])
+
     def test_keyless_checkout_preserves_opaque_email_acknowledgement(self):
         result = self.server.parlayapi_checkout_link("owner@example.test")
         self.assertEqual(result, {"mode": "email_sent"})

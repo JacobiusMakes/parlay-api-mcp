@@ -49,7 +49,7 @@
     },
     {
       "name": "parlayapi_checkout_link",
-      "description": "Generate a Stripe Checkout URL to upgrade a tier (keyless)",
+      "description": "Confirm the paid tier first. A matching account key can return a checkout URL. Without one, email_sent acknowledges a request only.",
       "inputSchema": {
         "type": "object",
         "properties": {

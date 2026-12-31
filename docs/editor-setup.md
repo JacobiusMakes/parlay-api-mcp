@@ -2,7 +2,9 @@
 
 One hosted address for all of them: `https://parlay-api.com/mcp/http` (Streamable HTTP). The public tools work without a key. Full odds, account info and saved books need your own ParlayAPI key, sent as `Authorization: Bearer <your ParlayAPI key>`. Keep a key only in your private user settings, never in a project file.
 
-Signup, the login email and the checkout link work without a key. They create an account or send email, so approve them only when you asked for that.
+**Comparing plans?** Ask your assistant to call only `parlayapi_get_pricing`. For a worked example, [check when one more NBA game night changes the plan](choose-a-plan.md). You can also [open billing for an existing account](https://parlay-api.com/upgrade).
+
+Approve signup, login email and checkout requests separately. When requesting a link, specify the paid tier you chose. Omitting it can select Pro. A matching account key can return `mode: authenticated` with a private `checkout_url`. Without a matching key, `mode: email_sent` only acknowledges a request. Check your inbox privately or use billing above. Don't paste login links into chat or have the assistant retry. Check your plan, interval and price before paying. Neither response confirms payment.
 
 Cline has its own page: [llms-install.md](../llms-install.md).
 
