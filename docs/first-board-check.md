@@ -45,6 +45,37 @@ Then ask:
 
 On December 4, 2026 at 15:55 UTC, one call through the Codex client returned `basketball_nba` with `event_count: 25`. That was the board count at the time of the check. To inspect one game's bookmaker, market and price, [open the public odds preview](https://parlay-api.com/try). For a keyed NBA request, [create a free account with NBA moneylines selected](https://parlay-api.com/signup?next=%2Fplayground%3Fsport%3Dbasketball_nba%26markets%3Dh2h%23project&utm_source=github&utm_medium=codex_guide&utm_campaign=mcp_setup&utm_content=codex_nba_project). This opens a web project. The one-tool Codex session above still only has access to the public board.
 
+## What does one more NBA game night cost?
+
+Your script checks one US moneyline board per minute for four hours. On night four you reach 960 credits. On night five you need 1,200. Would you have to upgrade if you ran the same check every five minutes for 20 nights?
+
+The board session above cannot look up plans. To check prices without sharing a key, close that session and use this separate Bash or Zsh command. Your normal Codex usage applies.
+
+```sh
+codex -c 'mcp_servers.parlayapi_prices={url="https://parlay-api.com/mcp/http",enabled_tools=["parlayapi_get_pricing"]}'
+```
+
+In `/mcp`, check that `parlayapi_prices` lists only `parlayapi_get_pricing`. Other configured servers are unaffected. Choose one request below.
+
+**English**
+
+> Call only parlayapi_get_pricing once with no arguments. Compare 20 four-hour NBA sessions in one month at five-minute and one-minute intervals. Count one credit per check of the full US moneyline board. Show total credits, lowest sufficient monthly plan and USD price for each. If pricing is missing, stop.
+
+**[Brasil](https://parlay-api.com/tools/odds-api-pt-br)**
+
+> Use apenas parlayapi_get_pricing, uma vez, sem argumentos. Vou consultar as cotações de vitória na NBA por quatro horas em 20 dias do mês. Cada consulta à rodada inteira na região dos EUA custa um crédito. Compare intervalos de cinco minutos e de um minuto. Mostre o consumo mensal e o plano mais barato com créditos suficientes em cada caso, com preço em dólares. Se faltarem preços, pare.
+
+**[España](https://parlay-api.com/tools/odds-api-es)**
+
+> Llama solo a parlayapi_get_pricing una vez, sin argumentos. Quiero consultar las cuotas de ganador de toda la jornada de la NBA en la región de EE. UU. durante cuatro horas al día, 20 días al mes. Cada consulta cuesta un crédito. Compara intervalos de cinco minutos y de un minuto. Indica el consumo mensual, el plan más barato que lo cubre y su precio en dólares en cada caso. Si faltan precios, para.
+
+On December 31, 2026 the Codex client returned these allowances from the hosted pricing tool. You can check the arithmetic yourself.
+
+- **Every five minutes** — 20 × 4 × 12 = 960 credits. [Free](https://parlay-api.com/signup?utm_source=github&utm_medium=codex_guide&utm_campaign=codex_nba_prices&utm_content=free) includes 1,000.
+- **Every minute** — 20 × 4 × 60 = 4,800 credits. [Starter at US$5 a month](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=codex_guide&utm_campaign=codex_nba_prices&utm_content=starter) includes 20,000.
+
+These are private research examples with one market, one region and no other usage. More games on the same board cost no extra calls. Budget separately for retries. Already have an account? [Review your plan](https://parlay-api.com/upgrade).
+
 ## Try it in your MCP client
 
 With ParlayAPI connected, paste this request and substitute the sport key you need.
