@@ -23,9 +23,13 @@ props_pages = 2     # all billable player props pages per refresh
 reserve = 30        # credits set aside for other work this period
 
 def read_usage():
-    key = os.environ.get("PARLAY_API_KEY", "").strip()
+    local = os.environ.get("PARLAYAPI_KEY", "").strip()
+    dashboard = os.environ.get("PARLAY_API_KEY", "").strip()
+    if local and dashboard and local != dashboard:
+        raise SystemExit("PARLAYAPI_KEY and PARLAY_API_KEY differ. Keep only the intended key.")
+    key = local or dashboard
     if not key:
-        raise SystemExit("Set PARLAY_API_KEY privately first.")
+        raise SystemExit("Set PARLAYAPI_KEY or PARLAY_API_KEY privately first.")
     conn = http.client.HTTPSConnection("parlay-api.com", timeout=10)
     try:
         conn.request("GET", "/v1/usage?by_endpoint=true",
@@ -69,7 +73,11 @@ for name in ("props:basketball_nba", "odds:basketball_nba",
     print(name, amounts[0] if valid else "unknown")
 ```
 
-**Optional account check.** With your key already configured privately in your terminal, run `python3 -I usage.py --usage`. This makes one authenticated usage request. It never requests odds, follows a redirect or opens checkout. Keep the raw response out of chat. It can include an email address and a key fingerprint. The example prints only budget figures and four selected totals.
+**Which account am I checking?** Say you run NBA odds with one account and check the balance on another. The number of refreshes left could look perfectly reasonable for the wrong job. Use the same private terminal environment for both steps. An editor’s private settings may be separate.
+
+This balance check accepts either `PARLAYAPI_KEY` or `PARLAY_API_KEY`. If both are set to different keys, it stops before sending anything. For the [metered NBA example](first-board-check.md#make-one-metered-request), keep just `PARLAYAPI_KEY` set to the account you want to use. Never paste a key into chat.
+
+**Optional account check.** Run `python3 -I usage.py --usage`. This makes one authenticated usage request. It never requests odds, follows a redirect or opens checkout. Keep the raw response out of chat. It can include an email address and a key fingerprint. The example prints only budget figures and four selected totals.
 
 The breakdown groups spending by endpoint for the current period. The 750 in the sample is credits spent across NBA props. You cannot tell which player, assistant or filter used them. A missing row stays unknown. Other endpoints and adjustments can affect the balance. Plan for the pages your client actually fetches, including any extra searches and billed retries. Check again when the schedule or usage changes.
 
