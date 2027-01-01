@@ -50,6 +50,8 @@ Count a shared check only when all readers used one response within the same aut
 
 ## How many player props pages fit?
 
+For [hosted player props](first-board-check.md#how-much-does-one-hosted-props-question-cost), enter the number of billed reads in `--props-pages`. One question with a team or date filter can take three reads even when the answer shows a single row.
+
 You have one NBA board running every minute and want to add a player points alert. How often does that alert need a second page? That can decide which plan fits.
 
 For six hours on each of 30 nights, one shared US moneyline request per minute uses **10,800 credits**. A separate props check every five minutes adds 2,160 requests for the first page alone. Each [successful props page](https://parlay-api.com/docs) costs three credits. On Starter, that leaves room for **906 more pages**. The 907th would put the estimate one credit over 20,000.

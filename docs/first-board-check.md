@@ -16,7 +16,7 @@ Comparing spreads or totals? [See how one point can change the result](#compare-
 
 [40 points on an Over 40 line](nba-player-points.md) · [O que acontece se o jogador fizer exatamente 40 pontos?](pontos-nba.md)
 
-Checking player lines? [Replay a partial NBA props response](#did-my-assistant-see-every-player-prop) and calculate the cost of a second page.
+Checking player lines? [Measure a hosted request](#how-much-does-one-hosted-props-question-cost) or [replay a partial NBA props response](#did-my-assistant-see-every-player-prop) and calculate the cost of a second page.
 
 ## Run the example
 
@@ -237,6 +237,32 @@ market, estimated at one credit for the board. Count extra tool calls and retrie
 
 [Estimate another schedule](https://parlay-api.com/cost) or [check billing for an existing account](https://parlay-api.com/dashboard/billing).
 
+## How much does one hosted props question cost?
+
+If your client connects to `https://parlay-api.com/mcp/http`, asking for **one row** can cost **3, 6 or 9 credits**. The hosted tool checked on January 1, 2027 applies a team or UTC date filter after reading the board. On a long board it can fetch up to two extra batches of 5,000 rows to find the games you asked for. Each fresh billed read costs three credits. The `limit` controls how many rows you see.
+
+In a test with simulated Toronto data, a short board and a long board each returned one row. The short one took one read and the long one took three. Paste this into Python 3 to compare the schedules offline.
+
+```python
+for reads in (1, 3):
+    checks = 15 * 20  # 15 checks per night, 20 nights
+    charge = 3 * reads
+    print("Credits per check:", charge)
+    print("Monthly credits:", checks * charge)
+    print("Checks left with 100 credits:", 100 // charge)
+```
+
+With 100 credits you can afford 33 of the smaller checks or 11 of the larger ones. For a new account with no other usage, the monthly totals work out like this.
+
+- **900 credits** for 300 checks at three credits each. [Free includes 1,000](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_hosted_reads&utm_content=one_read).
+- **2,700 credits** for the same 300 checks at nine credits each. [Starter includes 20,000 for $5 a month](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_hosted_reads&utm_content=three_reads).
+
+For an existing account, [check your balance](https://parlay-api.com/dashboard/billing) and reserve room for retries and other jobs. To measure one call, first connect your key privately through the hosted client's authorization settings. Keep it out of chat. If you can spare nine credits, try this prompt.
+
+> Check whether parlayapi_get_props accepts team and limit. If either is missing, stop. Otherwise call it once with `{"sport_key":"basketball_nba","markets":"player_points","team":"Toronto Raptors","limit":1,"offset":0}`. Show credits_charged, incomplete and more when present. If the charge is missing, say unknown. Show the player, game and line if available. Do not retry or fetch another page.
+
+An incomplete response can miss a game. A later offset can reuse saved rows or trigger another paid read. Check the reported charge and your account usage before scheduling. The hosted input list we checked has no `event_id`. The event-specific example below uses the local source instead.
+
 ## Did my assistant see every player prop?
 
 You ask for NBA player points. Your assistant shows two rows and says it found no other lines. Was that the whole response, or just the first page?
@@ -272,7 +298,7 @@ For an account-backed check, use [the local Docker setup](../README.md#run-local
 
 > Call parlayapi_get_props once for basketball_nba, markets player_points, bookmakers draftkings, limit 25 and offset 0. Use my event ID for event_id. Ask me for it first if missing. Report rows, warnings, credits used and remaining, and whether there is another page. Stop after this request.
 
-Budget **three credits per page**, even for a small limit. The tool never follows a page automatically. If you need another page, keep the same filters and limit and use the returned `next_offset` only after checking the balance. If more rows are reported without a usable offset, narrow your filters. A changing board can shift rows between requests.
+Budget **three credits per page**, even for a small limit. This local source version reads a single page per call. If you need another page, keep the same filters and limit and use the returned `next_offset` only after checking the balance. If more rows are reported without a usable offset, narrow your filters. A changing board can shift rows between requests.
 
 For 15 checks per night on 20 nights, here's what fits if each page costs three credits and the full monthly allowance is available.
 
