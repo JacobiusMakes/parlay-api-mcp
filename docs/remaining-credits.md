@@ -1,6 +1,6 @@
 # Why did my NBA props check stop with one credit left?
 
-You set a limit of 25 rows and your assistant comes back with three players. The next page still costs three credits. Starting with 1,000 credits and no other usage, 333 billed pages use 999. The last credit cannot cover page 334.
+You set a limit of 25 rows and your assistant comes back with three players. An additional billed read costs three credits. [The hosted tool](first-board-check.md#how-much-does-one-hosted-props-question-cost) can make several reads per question or reuse a previous result. Starting with 1,000 credits and no other usage, 333 billed pages use 999. The last credit cannot cover page 334.
 
 **Already have a key?** [Check usage and billing](https://parlay-api.com/dashboard/billing). Before increasing the budget, check which job spent it. A 403 alone does not tell you. If the error says `OUT_OF_USAGE_CREDITS`, pause the job and check the reported reset time when supplied. A 429 is a rate limit. Observe the retry delay and skip the refresh if it will miss your deadline.
 
@@ -8,7 +8,7 @@ You set a limit of 25 rows and your assistant comes back with three players. The
 
 ## How many full checks can I still run?
 
-Suppose your NBA page checks a moneyline once and reads two pages of player props at each refresh. Budget one credit for the standard one-market, one-region odds request and six for the props. A balance of 100 credits covers **14 complete refreshes**, with two credits left. Reserve 30 for another job and you can finish **10**.
+Suppose your NBA page checks a moneyline once and makes two billed player props reads at each refresh. Budget one credit for the standard one-market, one-region odds request and six for the props. A balance of 100 credits covers **14 complete refreshes**, with two credits left. Reserve 30 for another job and you can finish **10**.
 
 Save this as `usage.py` on your own machine. Run `python3 -I usage.py` with Python 3.10 or later. The default uses fictional data offline, even if a key is present. Set the three numbers at the top for your own next refresh.
 
@@ -83,7 +83,7 @@ The breakdown groups spending by endpoint for the current period. The 750 in the
 
 ## Size the next month
 
-For 20 evenings of four hours each, start at the top of the hour and stop before the end of each window. One moneyline request and two props pages cost seven credits together. Assume the full allowance is available, without other calls or retries.
+For 20 evenings of four hours each, start at the top of the hour and stop before the end of each window. One moneyline request and two billed props reads cost seven credits together. Assume the full allowance is available, without other calls or retries.
 
 | Interval | Full refreshes | Credits | Smallest monthly allowance that fits |
 | --- | ---: | ---: | --- |
@@ -95,9 +95,11 @@ These links are for new accounts. Existing customers can [review their current p
 
 ## Brasil
 
-**Por que a consulta parou com um crédito no saldo?** Cada página de estatísticas de jogadores com odds custa três créditos. Se o painel consulta uma vez as odds do vencedor da partida da NBA em uma região e busca duas páginas de apostas em jogadores, cada atualização consome sete créditos. Com saldo de 100 e reserva de 30, cabem dez atualizações completas.
+**Por que a consulta parou com um crédito no saldo?** Cada leitura cobrada de odds de jogadores custa três créditos. Se o painel consulta uma vez as odds do vencedor da partida da NBA em uma região e faz duas leituras cobradas de apostas em jogadores, cada atualização consome sete créditos. Com saldo de 100 e reserva de 30, cabem dez atualizações completas.
 
 Para 20 noites de quatro horas, uma atualização por hora usa 560 créditos no [Free](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_saldo_nba_br&utm_content=free). A cada cinco minutos, são 6.720 no [Starter mensal](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_saldo_nba_br&utm_content=starter). Confira [o exemplo de pontos de um jogador](pontos-nba.md). Se já tem uma conta, [consulte seu saldo](https://parlay-api.com/dashboard/billing).
+
+Com o [MCP hospedado](first-board-check.md#how-much-does-one-hosted-props-question-cost), filtrar por time ou data pode exigir até três leituras. Mesmo com `limit=1`, confira `credits_charged` e o consumo da conta antes de repetir a consulta.
 
 ## España
 
@@ -105,8 +107,12 @@ Para 20 noites de quatro horas, uma atualização por hora usa 560 créditos no 
 
 Con cuatro horas de seguimiento durante 20 días, cada cinco minutos consumes 960 créditos y cabes en [Free](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_saldo_laliga&utm_content=free). Cada minuto consumes 4.800 y cabes en [Starter mensual](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_saldo_laliga&utm_content=starter). Suma cualquier petición adicional que se facture. [Comprueba cómo se trata el empate](cuotas-laliga.md). Si ya tienes cuenta, [revisa tu consumo](https://parlay-api.com/dashboard/billing).
 
+Si también consultas apuestas de jugadores por equipo o fecha en el [MCP alojado](first-board-check.md#how-much-does-one-hosted-props-question-cost), una respuesta de una fila puede requerir hasta tres lecturas. Revisa `credits_charged` y el consumo de tu cuenta antes de programar las consultas.
+
 ## Québec
 
 **Combien de soirs de hockey reste-t-il avec 100 crédits ?** Une requête standard pour le vainqueur du match dans une seule région coûte un crédit. Dans le code, utilisez `odds_credits = 1` et `props_pages = 0`. Après une réserve de 30 crédits, il reste 70 requêtes. À raison de 48 par soir, vous pouvez couvrir une soirée complète et faire 22 autres requêtes.
 
 Pour 20 soirs de quatre heures, une requête toutes les cinq minutes utilise 960 crédits avec [Free](https://parlay-api.com/signup?utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_solde_lnh&utm_content=free). Chaque minute, il en faut 4 800 avec [Starter par mois](https://parlay-api.com/signup?tier=starter&billing_interval=month&utm_source=github&utm_medium=mcp_guide&utm_campaign=mcp_solde_lnh&utm_content=starter). Ajoutez les autres requêtes facturées. [Vérifiez les heures locales des matchs](nhl-canada.md#quels-matchs-de-la-lnh-ce-soir). Vous avez déjà un compte ? [Consultez votre solde](https://parlay-api.com/dashboard/billing).
+
+Si vous suivez aussi les points des joueurs des Raptors, le [serveur MCP hébergé](first-board-check.md#how-much-does-one-hosted-props-question-cost) peut effectuer jusqu’à trois lectures pour une seule ligne quand vous filtrez par équipe ou par date. Vérifiez `credits_charged` et le solde de votre compte avant de relancer la requête.
